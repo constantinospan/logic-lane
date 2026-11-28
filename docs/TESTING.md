@@ -93,3 +93,5 @@ and the `@claude` builder do. On a Mac or in claude.ai/code they skip.
   Playwright can't intercept service worker scripts, so this is how the update test works.
 - The real-device check (speech, press-and-hold, installing) happens by hand in plan step 9, on an Android phone
   and a desktop. There's no iPad or iPhone, so iOS behaviour is not tested on a real device (see the plan's notes).
+
+<!-- step 10 proof: docs-only PR, not merged -->
