@@ -16,7 +16,7 @@ Times are rough. "Me" = the parent/owner, "Claude" = the AI agent.
 | 6c ✅ | Idea gate (D21) | Every request is reviewed by an idea reviewer before any code is written, on GitHub and in sessions. Clear requests are built as usual (with a short brief); unclear ones get questions first. Fixed rules in a tested script, settings in a repo file | Claude | 10 min | 1.5–2 h |
 | 8 ✅ | Arrow path v1 | Puzzle generator + solver, ~30-level ladder, Easy/Medium/Hard starts, loops later in the ladder | Claude | — | 3–5 h |
 | 9 | Playtest | Install on the Android phone and play on the desktop (no tablet or iPhone), play with her, turn feedback into issues | Me | 20 min + play | — |
-| 10 | Test scaling (D20) | PRs run only what they could break, shards grow with the tests, a no-cross-game-imports test. Built 2026-11-28; tick after the GitHub proof | Claude | — | 1–2 h |
+| 10 ✅ | Test scaling (D20) | PRs run only what they could break, shards grow with the tests, a no-cross-game-imports test | Claude | — | 1–2 h |
 
 ## Game ideas (owner, 2026-11-28)
 
@@ -171,6 +171,10 @@ Notes:
   bigger, and tapped squares stay 64 px on 360–375 px phones (tested at those sizes). Then a polish PR: no lit
   square on an empty Go, and a same-seed test in the game's own tests. CI on `main` after the merge: 2m28s, so
   step 10 is due.
+- Step 10 done (2026-11-28, PR #67, D20): a `scope` job decides what each PR tests (docs only, one game, or
+  everything), game tests are tagged `@game:<id>` and checked, about one machine per 50 tests, and games can't import
+  each other. Proven on GitHub with throwaway PRs #68–#71. In "everything" mode it's no faster (each machine repeats
+  25–52 s of setup); docs-only and one-game PRs are faster.
 - Pattern train built (2026-11-28, D28): the second game. Idea check: build, with 3 assumptions (tap a choice, SVG
   train, about 4 levels per step). Plan reviewed by a fresh agent first (fixed: wrong choices always differ on what
   changes, hints name the real difference, units start at the front up to level 16, a 360 px phone fits 8
