@@ -67,7 +67,7 @@ test.describe('Arrow Path', { tag: '@game:arrow-path' }, () => {
     await expect(page).toHaveURL(/#\/game\/arrow-path$/);
     await page.locator('.choice-easy').click();
     await expect(page.locator('.ap-mode-board')).toBeVisible();
-    expect(await lastSpoken(page)).toBe('Tap squares for arrows. Then press Go.');
+    expect(await lastSpoken(page)).toBe('PLANTED FAILURE (step 10 proof)');
   });
 
   test('board: put the arrows, press Go, the robot gets the gem', async ({ page }) => {
