@@ -903,3 +903,202 @@ button {
     animation: none;
   }
 }
+
+/* ---------- Make 10 ---------- */
+
+.mt {
+  --mt-side: var(--gap); /* space between the game and the screen's edge */
+  --mt-w: min(100vw - 2 * var(--mt-side), 860px);
+  --mt-key-gap: 8px;
+  /* The frame is looked at, not tapped: 5.2 cells wide (the outline included). */
+  --cell: min(84px, calc(var(--mt-w) / 5.2));
+  /* Keys and boxes are tapped: never under 64 px. Five keys fit one row on a 360 px phone. */
+  --key: max(64px, min(84px, calc((var(--mt-w) - 4 * var(--mt-key-gap)) / 5)));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+}
+
+@media (max-width: 389px) {
+  .mt {
+    --mt-side: 4px;
+    align-self: stretch;
+    width: auto;
+    margin-inline: calc(var(--mt-side) - var(--gap));
+  }
+}
+
+/* What went wrong, in big simple words. Empty until a mistake; its height is kept so nothing jumps. */
+.mt-hint {
+  margin: 0;
+  min-height: 2.8em;
+  display: flex;
+  align-items: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.mt-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.mt-frame {
+  width: calc(var(--cell) * 5.2);
+  height: calc(var(--cell) * 2.2);
+}
+
+.mt-frame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mt-cell rect {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+
+.mt-dot {
+  fill: #0072b2; /* Okabe–Ito blue */
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
+/* The counters that make it up: another colour, popping in. */
+.mt-dot.mt-new {
+  fill: #e69f00; /* Okabe–Ito orange */
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.4s ease-out;
+}
+
+.mt-sum {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Where the answer goes: dashed and yellow, like an empty space waiting. */
+.mt-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.1em;
+  border: 4px dashed var(--ink);
+  border-radius: 14px;
+  background: var(--sun);
+}
+
+.mt-slot.mt-typing {
+  border-style: solid;
+}
+
+/* A wrong number: shown softly for a moment, then it clears. */
+.mt-slot.mt-wrong {
+  color: var(--ink-soft);
+  border-style: solid;
+  background: var(--surface);
+}
+
+.mt-slot.mt-right {
+  border-style: solid;
+  background: #b8e8c8;
+  animation: pop 0.4s ease-out;
+}
+
+.mt-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mt-key-gap);
+}
+
+.mt-row,
+.mt-choices {
+  display: flex;
+  justify-content: center;
+  gap: var(--mt-key-gap);
+}
+
+.mt-choices {
+  --mt-key-gap: 16px;
+}
+
+.mt-key,
+.mt-choice {
+  width: var(--key);
+  height: var(--key);
+  padding: 0;
+  font-size: calc(var(--key) * 0.42);
+}
+
+.mt-choice {
+  --key: max(80px, min(104px, calc((var(--mt-w) - 32px) / 3)));
+}
+
+/* A number she already tried: faded, but still there and still tappable. */
+.mt-tried {
+  opacity: 0.45;
+}
+
+.mt-picked {
+  outline: 4px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.mt-done .mt-key,
+.mt-done .mt-choice {
+  pointer-events: none;
+}
+
+/* Sideways phones: the frame and sum on the left, the pad on the right, so nothing needs scrolling. */
+@media (max-height: 500px) {
+  .mt {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    column-gap: calc(var(--gap) * 1.5);
+    row-gap: 8px;
+    --cell: min(56px, calc(var(--mt-w) / 12));
+  }
+
+  .mt-hint {
+    grid-column: 1 / -1;
+    justify-self: center;
+    min-height: 1.4em;
+    font-size: 1.1rem;
+  }
+
+  .mt-board {
+    gap: 8px;
+  }
+
+  .mt-sum {
+    font-size: 2rem;
+  }
+
+  .mt-key {
+    --key: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-dot.mt-new,
+  .mt-slot.mt-right {
+    animation: none;
+  }
+}

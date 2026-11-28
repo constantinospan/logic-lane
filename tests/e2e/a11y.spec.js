@@ -2,6 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, hold, startDemo, tapWrongChoice, test } from './fixtures.js';
 import { generate } from '../../games/pattern-train/generate.js';
+import { generate as generateMakeTen } from '../../games/make-ten/generate.js';
 import { createRng } from '../../js/core/rng.js';
 
 /**
@@ -70,6 +71,25 @@ for (const level of [1, 17, 21, 29]) {
     await page.locator(`.pt-choice[data-i="${p.answer === 0 ? 1 : 0}"]`).click(); // a wrong one
     await expect(page.locator('.pt-hint')).not.toHaveText(''); // the hint and a faded choice are on screen
     await expect(page.locator('.pt-tried')).toHaveCount(1);
+    expect(await violations(page)).toEqual([]);
+  });
+}
+
+for (const level of [1, 5, 9, 21, 27]) {
+  test(`Make 10 level ${level} has no accessibility problems`, { tag: '@game:make-ten' }, async ({ page }) => {
+    await page.goto('./');
+    await page.evaluate((lvl) => {
+      const save = { gameId: 'make-ten', gameVersion: 1, level: lvl, n: 0, seed: 'a11y00', state: null,
+        active: true, savedAt: Date.now() };
+      localStorage.setItem('logic-lane:resume', JSON.stringify(save));
+    }, level);
+    await page.goto('./#/play/make-ten');
+    await expect(page.locator('.mt')).toBeVisible();
+    const p = generateMakeTen(level, createRng('a11y00', level)).puzzle;
+    const wrong = (p.choices ?? [1, 2]).find((n) => n !== p.answer);
+    await page.locator(`[data-n="${wrong}"]`).click();
+    await expect(page.locator('.mt-hint')).not.toHaveText(''); // the hint and a faded number are on screen
+    await expect(page.locator('.mt-tried')).toHaveCount(1);
     expect(await violations(page)).toEqual([]);
   });
 }
