@@ -1064,9 +1064,13 @@ button {
   --key: var(--choice);
 }
 
-/* A number she already tried: faded, but still there and still tappable. */
+/* A number she already tried: a pale grey key, still there and still tappable. Only the fill changes, so the number
+   stays sharp on a bright screen. The dashed edge marks it without relying on colour. */
 .mt-tried {
-  opacity: 0.45;
+  background: #e4e7eb;
+  box-shadow: none;
+  outline: 3px dashed var(--ink-soft);
+  outline-offset: -6px;
 }
 
 .mt-picked {

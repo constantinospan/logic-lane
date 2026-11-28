@@ -563,9 +563,11 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
 - **Fair puzzles:** the answer is picked first and the frame and sum are built around it. A solver reads the puzzle
   from the screen alone (it counts the empty spaces, or takes the given number from the total, and both must agree
   when both show), and must find that answer and exactly one box holding it.
-- **Mistakes:** the wrong number shows softly in the `?` box, wiggles, then clears. That number fades on the pad but
-  can still be tapped. The hint: "Count the empty spaces." when the frame shows, otherwise "Try again. How many
-  more make 10?" (with the puzzle's total). Wrong answers are saved, so a reload keeps the hint and the faded keys.
+- **Mistakes:** the wrong number shows softly in the `?` box, wiggles, then clears. That key turns pale grey with a dashed
+  edge but can still be tapped; its number stays sharp (owner, 2026-11-28, after the AI review: fading the whole key
+  was hard to read). The hint: "Count the empty spaces." when the frame shows, otherwise "Try again. How many
+  more make 10?" (with the puzzle's total). Wrong answers are saved, so a reload keeps the hint and the grey keys. The frame's screen-reader
+  label says only how many dots there are, not how many spaces are empty (that is the answer).
 - **Fits every screen without scrolling:** the frame shrinks to fit the height (cells never under 28 px), the keys
   never go under 64 px. Landscape screens up to 820 px tall (sideways phones, tablets, desktop) put the frame and the
   sum beside the pad; sideways phones under 370 px tall get the pad in 2 rows with a tall 0 at the end. Make 5 shows

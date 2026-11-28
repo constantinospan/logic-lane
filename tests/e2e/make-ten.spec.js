@@ -66,7 +66,10 @@ test.describe('Make 10', { tag: '@game:make-ten' }, () => {
     await expect(page.locator('.mt-key')).toHaveCount(0);
     await expect(page.locator('.mt-cell')).toHaveCount(10);
     await expect(page.locator('.mt-dot')).toHaveCount(p.given);
+    // A screen reader hears the dots, not how many are empty (that's the answer).
+    await expect(page.locator('.mt-frame')).toHaveAttribute('aria-label', `Ten-frame: ${p.given} dots`);
     await key(page, p.answer).click();
+    await expect(page.locator('.mt-frame')).toHaveAttribute('aria-label', 'Ten-frame: 10 dots, full');
     await expect(page.locator('.mt-slot')).toHaveText(String(p.answer));
     await expect(page.locator('.mt-dot')).toHaveCount(10); // the empty spaces filled up
     await expect(page.locator('.mt-new')).toHaveCount(p.answer);
@@ -113,6 +116,16 @@ test.describe('Make 10', { tag: '@game:make-ten' }, () => {
     await key(page, wrong).click();
     await expect(key(page, wrong)).toHaveClass(/mt-tried/);
     await expect(page.locator('.mt-hint')).toHaveText('Count the empty spaces.');
+    // Only the fill changes: the number stays sharp (no fading of the whole key).
+    const look = (n) => key(page, n).evaluate((b) => {
+      const s = getComputedStyle(b);
+      return { opacity: s.opacity, color: s.color, fill: s.backgroundColor };
+    });
+    const tried = await look(wrong);
+    const fresh = await look(p.answer);
+    expect(tried.opacity).toBe('1');
+    expect(tried.color).toBe(fresh.color);
+    expect(tried.fill).not.toBe(fresh.fill);
     await key(page, p.answer).click();
     await expect(page.locator('.celebrate')).toBeVisible();
   });

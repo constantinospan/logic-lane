@@ -109,7 +109,8 @@ export function mountView(el, p, api) {
   if (p.show !== 'sum') {
     frame = make('div', p.total <= 5 ? 'mt-frame mt-one-row' : 'mt-frame');
     frame.setAttribute('role', 'img');
-    frame.setAttribute('aria-label', `Ten-frame: ${p.given} dots, ${p.answer} empty`);
+    // Only the dots: how many are empty is the answer, so a screen reader doesn't say it first.
+    frame.setAttribute('aria-label', `Ten-frame: ${p.given} dots`);
     frame.innerHTML = frameSvg(p);
     board.append(frame);
   }
