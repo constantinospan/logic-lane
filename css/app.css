@@ -1132,6 +1132,7 @@ button {
   .mt {
     --key: 64px;
     --mt-answers-w: calc(6 * var(--key) + 5 * var(--mt-key-gap));
+    --mt-sum-h: 39px;
     column-gap: 16px;
   }
 
@@ -1143,6 +1144,11 @@ button {
     grid-column: 6;
     grid-row: 1 / span 2;
     height: auto;
+  }
+
+  /* A smaller sum, so the left column fits beside the 6-wide pad with fonts that run wide (Linux). */
+  .mt-sum {
+    font-size: 1.6rem;
   }
 }
 
