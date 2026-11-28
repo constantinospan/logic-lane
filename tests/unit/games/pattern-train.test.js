@@ -1,3 +1,4 @@
+// step 10 proof: a one-game PR, not merged
 // Pattern train: every puzzle at every level has exactly one right choice and stays inside its level's rules
 // (D12, D14, D20, D28). The checks here read the finished puzzle on their own; they don't trust the generator.
 import { describe, expect, it } from 'vitest';
