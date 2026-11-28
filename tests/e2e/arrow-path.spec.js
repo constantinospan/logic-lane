@@ -17,7 +17,7 @@ test.describe('Arrow Path', { tag: '@game:arrow-path' }, () => {
 
   const SEED = 'e2etst';
   /** @type {Dir[]} */
-  const ORDER = ['R', 'D', 'L', 'U']; // each tap on a square turns its arrow to the next of these
+  const ORDER = ['L', 'U', 'R', 'D']; // each tap on a square turns its arrow to the next of these
 
   /** The puzzle the app will show for this seed and level (the same generator, run here). @param {number} level */
   const puzzleAt = (level) => generate(level, createRng(SEED, level)).puzzle;

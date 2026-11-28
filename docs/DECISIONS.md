@@ -362,7 +362,7 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
 - **Loops:** from level 14, 🔁×2 and 🔁×3 repeat the arrow just before them, and take one slot. The list has too few
   slots to write every step, so a repeat is needed. Debug lists use 🔁 from 24. Repeating a group of moves (e.g.
   stairs) is left for later, as its own request.
-- **Board arrows:** tap a square to turn its arrow (→ ↓ ← ↑, then empty). No limit on arrows; exactly the level's
+- **Board arrows:** tap a square to turn its arrow (← ↑ → ↓, then empty; owner changed the order, 2026-11-28). No limit on arrows; exactly the level's
   number of arrows is the fewest that works (the solver proves it).
 - **Taps mean one thing at every level:** an arrow button adds a move at the end, or replaces the selected slot.
   Tapping a slot selects it. ✖ takes away the selected move, or the last one.
