@@ -7,7 +7,7 @@ import { createRng } from '../../js/core/rng.js';
 import arrowPath from '../../games/arrow-path/game.js';
 
 // Every test here is tagged @game:arrow-path, so CI can leave it out when a PR only changes another game (D20).
-test.describe('Arrow Path', { tag: '@game:arrow-path' }, () => {
+test.describe('Arrow Path', () => {
 
   /** @typedef {import('../../games/arrow-path/engine.js').Puzzle} Puzzle */
   /** @typedef {import('../../games/arrow-path/engine.js').Dir} Dir */
