@@ -4,7 +4,8 @@
 //
 // Usage: node tools/review/shots.mjs <site-url> <out-dir> [game-id ...]
 //   e.g. node tools/review/shots.mjs http://localhost:4173/logic-lane/ review-shots demo
-// For the home screen, and for each game its picker and its first Easy puzzle, at phone, tablet and desktop size:
+// For the home screen, and for each game its picker and its first Easy puzzle (or, for a game without levels, its
+// first screen), at phone, tablet and desktop size:
 // saves a PNG, and writes <out-dir>/report.json with console errors and every request that isn't to the site.
 
 import fs from 'node:fs';
@@ -106,10 +107,19 @@ async function main(site, outDir, games) {
         try {
           await page.goto(new URL(screen.hash, site).href, { waitUntil: 'load' });
           if (screen.startEasy) {
+            // A game without levels (D29) has no Easy button: its tile goes straight to the game's own first screen.
             const easy = page.locator('.choice-easy');
-            if (size.touch) await easy.tap();
-            else await easy.click();
-            await page.waitForURL(/#\/play\//);
+            // The losing wait is caught, so it can't end the run when it times out later.
+            const opened = await Promise.race([
+              easy.waitFor().then(() => 'picker', () => null),
+              page.waitForURL(/#\/play\//).then(() => 'play', () => null),
+            ]);
+            if (!opened) throw new Error('Neither an Easy button nor the game opened');
+            if (opened === 'picker') {
+              if (size.touch) await easy.tap();
+              else await easy.click();
+              await page.waitForURL(/#\/play\//);
+            }
           }
           await page.waitForTimeout(800); // let entry animations settle
           const file = `${size.name}-${screen.slug}.png`;

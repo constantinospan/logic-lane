@@ -1007,8 +1007,13 @@ button {
   box-shadow: 0 1px 0 rgba(31, 41, 51, 0.15);
 }
 
+/* Greyed out on the first card, but still easy to read: soft ink, flat, with a dashed outline (no faint opacity). */
 .wc-nav:disabled {
-  opacity: 0.4;
+  color: var(--ink-soft);
+  background: transparent;
+  box-shadow: none;
+  outline: 3px dashed rgba(82, 96, 109, 0.45);
+  outline-offset: -3px;
   cursor: default;
 }
 

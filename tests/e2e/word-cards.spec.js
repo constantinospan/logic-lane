@@ -73,6 +73,9 @@ test.describe('Word Cards', { tag: '@game:word-cards' }, () => {
     const next = page.getByRole('button', { name: 'Next' });
     await expect(prev).toBeDisabled();
     await expect(prev).toHaveText('← Previous');
+    // Off, but still easy to read (AI review, PR #76): not faded, and dark enough text.
+    await expect(prev).toHaveCSS('opacity', '1');
+    await expect(prev).toHaveCSS('color', 'rgb(82, 96, 109)');
     await expect(next).toHaveText('Next →');
     await next.click();
     await next.click();
