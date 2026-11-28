@@ -284,6 +284,17 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
     deploy, so the live site keeps the last good version. The import test makes the common case safe, not every case.
   - Measured before (5 runs on `main`, 2026-11-21 to 28): the slowest browser machine took 130–147 s, of which
     25–52 s installs the browsers' system libraries on every machine. That setup cost wasn't changed here.
+  - **Proven on GitHub (2026-11-28):** on PR #67, 4 green runs ("everything", 7 machines) and a planted break that
+    turned `test` red. After merge, throwaway PRs #68–#71: docs-only ran no browser tests (green); one game with a
+    planted failure ran only that game's and the shared tests (225 on 5 machines, red); an untagged game test failed
+    the tag check (red); a clean one-game PR left the other game out (246 on 5 machines, green). `main` ran
+    everything (315 on 7 machines) and deployed.
+  - **Timing, honestly:** in "everything" mode 7 machines are no faster than 3 were. The slowest machine took
+    113–132 s, plus 8–23 s for the scope job, against 130–147 s before, because every machine repeats the 25–52 s
+    setup. The time saved comes from leaving tests out: docs-only PRs skip the browser tests (about 2 minutes), and
+    one-game PRs run 20–30% fewer. The setup cost is the next thing to look at if CI needs to be faster.
+  - **Lesson:** re-running CI on a PR also re-runs the AI review (plan usage). Prove CI changes with throwaway
+    commits, not re-runs.
 
 ### D21. Idea gate: every request is reviewed before any code (agreed 2026-11-14, built in plan step 6c)
 - **Every request, big or small**, goes to an idea reviewer before any code is written. Skipped: "revert PR #N"
