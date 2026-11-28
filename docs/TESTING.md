@@ -43,8 +43,9 @@ game is at `#/play/demo`.
 |---|---|---|
 | Type check | `tsconfig.json`, `tsconfig.sw.json` | JSDoc types in `js/`, `games/` and `sw.js` (strict) |
 | Unit: shared base | `tests/unit/*.test.js` | Seeds, ladder, storage (3 h window, prefixes, failures), PRECACHE matches the shipped files |
-| Unit: every game | `tests/unit/games.test.js` | Runs automatically for each registered game: valid ladder, instructions, same seed gives the same puzzle, no `Math.random` |
+| Unit: every game | `tests/unit/games.test.js` | Runs automatically for each registered game: valid ladder (or none, D29), instructions, same seed gives the same puzzle, no `Math.random` |
 | Unit: one game | `tests/unit/games/<id>.test.js` | That game's own rules: every puzzle is solvable and within its level's difficulty |
+| Unit: Word Cards | `tests/unit/games/word-cards.test.js` | 500+ words, no repeated word or picture, simple words, a list of words that must never appear, the list pinned to the game version, one picture per word, the picture file only draws (no scripts or links), unique ids, the credit, every shuffle has every word once |
 | Browser | `tests/e2e/*.spec.js` | Real flows at phone (Chromium), tablet (WebKit, Safari's engine) and desktop sizes |
 | Browser: edge cases | `tests/e2e/edges.spec.js` | Races (reload or leave mid-celebration, double taps), 3 h expiry, old versions, corrupt, blocked or full storage, no speech, unknown addresses, endless top, sideways screens, reduced motion |
 | Visual | `tests/e2e/visual.spec.js` | Pictures of every screen at all three sizes, compared with the saved ones. CI and the builder only (see below) |

@@ -74,6 +74,31 @@ for (const level of [1, 17, 21, 29]) {
   });
 }
 
+test('Word Cards has no accessibility problems: timer choice, card, picture side, all done',
+  { tag: '@game:word-cards' }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./#/game/word-cards');
+    await expect(page.locator('.wc-start')).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+    await page.getByRole('button', { name: '60 seconds' }).click();
+    await page.locator('.wc-start').click();
+    await expect(page.locator('.wc-word')).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Show the picture' }).click();
+    await expect(page.locator('.wc-card')).toHaveClass(/wc-flipped/);
+    expect(await violations(page)).toEqual([]);
+    // Jump to the end of the deck: leave the game (no reload, which would save over this), edit the save, come back.
+    await page.evaluate(() => (location.hash = '#/'));
+    await expect(page.locator('.home-title')).toBeVisible();
+    await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem('logic-lane:resume') ?? '{}');
+      localStorage.setItem('logic-lane:resume', JSON.stringify({ ...save, state: { timer: 0, i: 100000, round: 0 } }));
+      location.hash = '#/play/word-cards';
+    });
+    await expect(page.locator('.wc-done')).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+
 test('celebration has no accessibility problems', async ({ page }) => {
   await page.clock.install();
   await startDemo(page);

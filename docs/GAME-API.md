@@ -32,7 +32,7 @@ The exact contract, with types, is the `Game` typedef in [`js/core/games.js`](..
 | `title`, `icon` | One or two simple words and an emoji for the home tile. |
 | `version` | A number. **Bump it whenever `createPuzzle` changes.** Old saves hold a seed, and a changed generator would turn that seed into a different puzzle, so saves from an older version are dropped. |
 | `hidden` | Optional. `true` keeps it off the home screen. |
-| `ladder` | `{ levels, puzzlesPerLevel, starts: { easy, medium, hard } }`. The default is `30`, `3`, and `1 / 11 / 21`. After the top level, puzzles keep coming at max difficulty. |
+| `ladder` | `{ levels, puzzlesPerLevel, starts: { easy, medium, hard } }`. The default is `30`, `3`, and `1 / 11 / 21`. After the top level, puzzles keep coming at max difficulty. Optional: a game without one (Word Cards, D29) is one endless puzzle at level 1. It skips the picker (or shows Continue and New game) and has no level indicator. Its `mount` gets `api.state === null` on a new game. |
 | `instruction(level)` | Short, simple words that 🔊 reads, e.g. "Help the fox find the treasure." |
 | `createPuzzle(level, rng)` | Builds the puzzle using only `rng` (never `Math.random`), so it's reproducible. Build the solution first, then the puzzle around it, and check it with a solver. |
 | `mount(el, puzzle, api)` | Draws the puzzle into `el` and returns `{ destroy() }`. `destroy` removes listeners and timers. |

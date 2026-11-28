@@ -43,6 +43,11 @@ const PRECACHE = [
   './games/pattern-train/model.js',
   './games/pattern-train/solve.js',
   './games/pattern-train/view.js',
+  './games/word-cards/deck.js',
+  './games/word-cards/game.js',
+  './games/word-cards/pictures.svg',
+  './games/word-cards/view.js',
+  './games/word-cards/words.js',
 ];
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));

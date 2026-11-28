@@ -7,6 +7,7 @@
 import { expect, hold, readSave, startDemo, tapRightChoice, test } from './fixtures.js';
 import { generate } from '../../games/pattern-train/generate.js';
 import { createRng } from '../../js/core/rng.js';
+import wordCards from '../../games/word-cards/game.js';
 
 // On GitHub every run must include them: a workflow that forgot VISUAL=1 fails here instead of skipping quietly.
 if (process.env.GITHUB_ACTIONS && !process.env.VISUAL) throw new Error('Set VISUAL=1 in the workflow (docs/TESTING.md).');
@@ -114,6 +115,56 @@ test('pattern train after a mistake', { tag: '@game:pattern-train' }, async ({ p
   await expect(page.locator('.pt-tried')).toHaveCount(1);
   await expect(page.locator('.pt-hint')).not.toHaveText('');
   await snap(page, 'pattern-train-mistake');
+});
+
+// Word Cards (D29): the timer choice, a card, its picture side, the end of the deck, and Continue / New game.
+// No timer in these pictures: a running bar would never match from run to run.
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {unknown} state
+ */
+async function openWordCards(page, state) {
+  await page.goto('./');
+  await page.evaluate(([st, version]) => {
+    const save = { gameId: 'word-cards', gameVersion: version, level: 1, n: 0, seed: 'visual', state: st, active: true,
+      savedAt: Date.now() };
+    localStorage.setItem('logic-lane:resume', JSON.stringify(save));
+  }, /** @type {[unknown, number]} */ ([state, wordCards.version]));
+  await page.goto('./#/play/word-cards');
+  await expect(page.locator(state ? '.wc-play' : '.wc-start')).toBeVisible();
+}
+
+test('word cards timer choice', { tag: '@game:word-cards' }, async ({ page }) => {
+  await openWordCards(page, null);
+  await snap(page, 'word-cards-setup');
+});
+
+test('word cards card', { tag: '@game:word-cards' }, async ({ page }) => {
+  await openWordCards(page, { timer: 0, i: 1, round: 0 });
+  await snap(page, 'word-cards-card');
+});
+
+test('word cards picture side', { tag: '@game:word-cards' }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no turning mid-picture
+  await openWordCards(page, { timer: 0, i: 1, round: 0 });
+  await page.getByRole('button', { name: 'Show the picture' }).click();
+  await expect.poll(() => page.locator('.wc-pic use').evaluate((u) => /** @type {SVGGraphicsElement} */ (u).getBBox().width))
+    .toBeGreaterThan(0);
+  await snap(page, 'word-cards-picture');
+});
+
+test('word cards all done', { tag: '@game:word-cards' }, async ({ page }) => {
+  await openWordCards(page, { timer: 0, i: 100000, round: 0 });
+  await expect(page.locator('.wc-done')).toBeVisible();
+  await snap(page, 'word-cards-done');
+});
+
+test('word cards continue or new game', { tag: '@game:word-cards' }, async ({ page }) => {
+  await openWordCards(page, { timer: 0, i: 1, round: 0 });
+  await page.getByRole('button', { name: 'Home' }).click();
+  await page.goto('./#/game/word-cards');
+  await expect(page.locator('.choice-new')).toBeVisible();
+  await snap(page, 'word-cards-continue');
 });
 
 test('celebration', async ({ page }) => {
