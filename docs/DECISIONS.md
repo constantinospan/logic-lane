@@ -566,4 +566,8 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
 - **Mistakes:** the wrong number shows softly in the `?` box, wiggles, then clears. That number fades on the pad but
   can still be tapped. The hint: "Count the empty spaces." when the frame shows, otherwise "Try again. How many
   more make 10?" (with the puzzle's total). Wrong answers are saved, so a reload keeps the hint and the faded keys.
+- **Fits every screen without scrolling:** the frame shrinks to fit the height (cells never under 28 px), the keys
+  never go under 64 px. Landscape screens up to 820 px tall (sideways phones, tablets, desktop) put the frame and the
+  sum beside the pad; sideways phones under 370 px tall get the pad in 2 rows with a tall 0 at the end. Make 5 shows
+  one row of 5. Tested at 12 screen sizes, from 360x560 and 640x300 to tablets.
 - **🔊:** "How many more make 10?" (or the puzzle's own total).

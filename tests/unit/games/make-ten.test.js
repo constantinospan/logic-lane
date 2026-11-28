@@ -39,6 +39,20 @@ describe('make-ten ladder', () => {
     });
   });
 
+  it('scatters the counters on the levels D30 names, and adds forms in its order', () => {
+    expect(LEVELS.flatMap((r, i) => (r.scatter ? [i + 1] : []))).toEqual([6, 9, 11, 12, 26, 28]);
+    const forms = LEVELS.map((r) => r.forms.join(' '));
+    expect(forms.slice(6, 9)).toEqual(Array(3).fill('a+_=T')); // 6 + ? = 10
+    expect(forms.slice(9, 12)).toEqual(Array(3).fill('a+_=T _+a=T')); // then ? + 6 = 10 too
+    expect(forms.slice(12, 15)).toEqual(Array(3).fill('a+_=T'));
+    expect(forms[15]).toBe('_+a=T');
+    expect(forms.slice(18, 20)).toEqual(Array(2).fill('T=a+_')); // 10 = 6 + ?
+    expect(forms[20]).toBe('T=a+_ T=_+a');
+    expect(LEVELS.slice(24, 26).map((r) => r.totals)).toEqual([[5], [5]]);
+    expect(LEVELS.slice(26, 28).map((r) => r.totals)).toEqual([[6, 7, 8, 9], [6, 7, 8, 9]]);
+    expect(LEVELS.slice(28).map((r) => r.totals)).toEqual([[5, 6, 7, 8, 9], [5, 6, 7, 8, 9]]);
+  });
+
   it('gets no easier as she climbs within a step: the most she may need never drops', () => {
     for (let i = 1; i < 24; i++) {
       if (i % 6 === 0) continue; // a new step starts gently again
@@ -56,7 +70,7 @@ describe('make-ten ladder', () => {
     expect(makeTen.instruction(1)).toBe('How many more make 10?');
     expect(makeTen.instruction(24)).toBe('How many more make 10?');
     expect(makeTen.instruction(25)).toBe('How many more make 5?');
-    expect(makeTen.instruction(30)).toBe('How many more? Tap it.');
+    expect(makeTen.instruction(30)).toBe('How many more?');
     for (let level = 1; level <= 31; level++) {
       expect(makeTen.instruction(level).split(/\s+/).length).toBeLessThanOrEqual(6);
     }
@@ -185,10 +199,13 @@ describe('make-ten screen helpers', () => {
     const svg = frameSvg(puzzle({ total: 7, given: 4, cells: [true, false, true, true, false, false, true] }));
     expect(svg.match(/<rect/g)).toHaveLength(7);
     expect(svg.match(/<circle/g)).toHaveLength(4);
+    expect(svg).toContain('viewBox="0 0 520 220"');
+    // Make 5: one row, so no empty band under it.
+    expect(frameSvg(puzzle({ total: 5, given: 2, cells: [true, true, false, false, false] })))
+      .toContain('viewBox="0 0 520 120"');
   });
 
-  it('has a pad with every number from 0 to 10 once, 5 to a row at most', () => {
-    expect(PAD.flat().sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    for (const row of PAD) expect(row.length).toBeLessThanOrEqual(5);
+  it('has a pad with every number from 0 to 10 once, 1 to 10 in order', () => {
+    expect(PAD).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0]);
   });
 });

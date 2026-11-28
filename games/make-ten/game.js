@@ -12,10 +12,10 @@ const makeTen = {
   icon: '🔟',
   version: 1,
   ladder: { levels: 30, puzzlesPerLevel: 3, starts: { easy: 1, medium: 11, hard: 21 } },
-  // Levels with one total say it. Make 5 to 9 levels say "more"; the puzzle on screen then says its own total.
+  // Levels with one total say it. On levels with several, the puzzle on screen says its own total straight away.
   instruction: (level) => {
     const { totals } = rulesFor(level);
-    return totals.length === 1 ? ask(totals[0]) : 'How many more? Tap it.';
+    return totals.length === 1 ? ask(totals[0]) : 'How many more?';
   },
   createPuzzle: (level, rng) => generate(level, rng).puzzle,
   mount: (el, puzzle, api) => mountView(el, puzzle, api),

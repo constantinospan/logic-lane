@@ -7,8 +7,8 @@ import { sumParts } from './solve.js';
 
 /** @typedef {import('./generate.js').Puzzle} Puzzle */
 
-/** The pad's keys, row by row: like the frame, 1 to 5 over 6 to 10, then 0. */
-export const PAD = [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [0]];
+/** The pad's keys in order: like the frame, 1 to 5 over 6 to 10, then 0 (the CSS grid places it). */
+export const PAD = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
 
 /** How long a wrong number stays in the slot before it clears (ms). */
 const WRONG_SHOWS = 900;
@@ -54,7 +54,8 @@ export function frameSvg(p) {
     const dot = has ? `<circle class="mt-dot" cx="${x + 50}" cy="${y + 50}" r="36"/>` : '';
     return `<g class="mt-cell" data-i="${i}"><rect x="${x}" y="${y}" width="100" height="100"/>${dot}</g>`;
   });
-  return `<svg viewBox="0 0 520 220" aria-hidden="true" focusable="false">${cells.join('')}</svg>`;
+  const height = p.total <= 5 ? 120 : 220; // make 5: one row
+  return `<svg viewBox="0 0 520 ${height}" aria-hidden="true" focusable="false">${cells.join('')}</svg>`;
 }
 
 /**
@@ -90,7 +91,7 @@ export function mountView(el, p, api) {
   const wrong = restoreWrong(p, api.state);
 
   el.replaceChildren();
-  const wrap = make('div', `mt mt-show-${p.show}`);
+  const wrap = make('div', `mt mt-show-${p.show}${p.choices ? ' mt-has-boxes' : ''}`);
 
   // What went wrong, in big simple words. Its space is kept while it's empty, so nothing jumps.
   const hintLine = make('p', 'mt-hint');
@@ -106,7 +107,7 @@ export function mountView(el, p, api) {
   /** @type {HTMLElement | null} */
   let frame = null;
   if (p.show !== 'sum') {
-    frame = make('div', 'mt-frame');
+    frame = make('div', p.total <= 5 ? 'mt-frame mt-one-row' : 'mt-frame');
     frame.setAttribute('role', 'img');
     frame.setAttribute('aria-label', `Ten-frame: ${p.given} dots, ${p.answer} empty`);
     frame.innerHTML = frameSvg(p);
@@ -129,7 +130,10 @@ export function mountView(el, p, api) {
   /** @param {string} text @param {string} [state] */
   const showInSlot = (text, state) => {
     slot.textContent = text;
-    slot.className = state ? `mt-slot ${state}` : 'mt-slot';
+    slot.className = 'mt-slot';
+    if (!state) return;
+    void slot.offsetWidth; // restart the wiggle when a second wrong number comes quickly
+    slot.className = `mt-slot ${state}`;
   };
 
   /** @type {Map<number, HTMLButtonElement>} */
@@ -192,11 +196,7 @@ export function mountView(el, p, api) {
   if (p.choices) {
     for (const n of p.choices) answers.append(addButton(n));
   } else {
-    for (const row of PAD) {
-      const line = make('div', 'mt-row');
-      for (const n of row) line.append(addButton(n));
-      answers.append(line);
-    }
+    for (const n of PAD) answers.append(addButton(n));
   }
 
   // The real keyboard: digits show in the slot, Enter answers, Backspace clears.
@@ -205,7 +205,8 @@ export function mountView(el, p, api) {
     if (done || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[0-9]$/.test(e.key)) {
       e.preventDefault();
-      typed = typed && Number(typed + e.key) <= 10 ? typed + e.key : e.key;
+      // "1" then "0" is 10. Anything else starts again with the new digit (no "05").
+      typed = typed && typed !== '0' && Number(typed + e.key) <= 10 ? typed + e.key : e.key;
       clearTimeout(clearing);
       showInSlot(typed, 'mt-typing');
     } else if (e.key === 'Backspace' || e.key === 'Delete') {

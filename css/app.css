@@ -906,19 +906,30 @@ button {
 
 /* ---------- Make 10 ---------- */
 
+/* Sizes come from both the width and the height: the frame is looked at (it shrinks to fit), the keys and boxes are
+   tapped (never under 64 px). 124 px is the top bar and the screen's own padding. */
 .mt {
   --mt-side: var(--gap); /* space between the game and the screen's edge */
   --mt-w: min(100vw - 2 * var(--mt-side), 860px);
+  --mt-gap: var(--gap); /* between the hint, the board and the answers */
   --mt-key-gap: 8px;
-  /* The frame is looked at, not tapped: 5.2 cells wide (the outline included). */
-  --cell: min(84px, calc(var(--mt-w) / 5.2));
-  /* Keys and boxes are tapped: never under 64 px. Five keys fit one row on a 360 px phone. */
+  --mt-hint-h: 76px; /* two lines of hint */
+  --mt-sum-h: 63px;
   --key: max(64px, min(84px, calc((var(--mt-w) - 4 * var(--mt-key-gap)) / 5)));
+  --choice: max(80px, min(104px, calc((var(--mt-w) - 32px) / 3)));
+  --mt-answers-h: calc(3 * var(--key) + 2 * var(--mt-key-gap));
+  /* The frame is 5.2 cells wide and 2.2 tall (the outline included). */
+  --cell: max(36px, min(84px, calc(var(--mt-w) / 5.2),
+    calc((100dvh - 124px - var(--mt-hint-h) - 3 * var(--mt-gap) - var(--mt-sum-h) - var(--mt-answers-h)) / 2.2)));
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--gap);
+  gap: var(--mt-gap);
+}
+
+.mt.mt-has-boxes {
+  --mt-answers-h: var(--choice);
 }
 
 @media (max-width: 389px) {
@@ -933,7 +944,7 @@ button {
 /* What went wrong, in big simple words. Empty until a mistake; its height is kept so nothing jumps. */
 .mt-hint {
   margin: 0;
-  min-height: 2.8em;
+  min-height: var(--mt-hint-h);
   display: flex;
   align-items: center;
   font-size: 1.35rem;
@@ -946,12 +957,17 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--gap);
+  gap: var(--mt-gap);
 }
 
 .mt-frame {
   width: calc(var(--cell) * 5.2);
   height: calc(var(--cell) * 2.2);
+}
+
+/* Make 5: one row of spaces. */
+.mt-frame.mt-one-row {
+  height: calc(var(--cell) * 1.2);
 }
 
 .mt-frame svg {
@@ -1019,22 +1035,21 @@ button {
   animation: pop 0.4s ease-out;
 }
 
+/* The pad: 1–5 over 6–10, like the frame, then 0 in the middle under them. */
 .mt-pad {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(5, var(--key));
   gap: var(--mt-key-gap);
 }
 
-.mt-row,
+.mt-key[data-n='0'] {
+  grid-column: 3;
+}
+
 .mt-choices {
   display: flex;
   justify-content: center;
-  gap: var(--mt-key-gap);
-}
-
-.mt-choices {
-  --mt-key-gap: 16px;
+  gap: 16px;
 }
 
 .mt-key,
@@ -1046,7 +1061,7 @@ button {
 }
 
 .mt-choice {
-  --key: max(80px, min(104px, calc((var(--mt-w) - 32px) / 3)));
+  --key: var(--choice);
 }
 
 /* A number she already tried: faded, but still there and still tappable. */
@@ -1064,35 +1079,70 @@ button {
   pointer-events: none;
 }
 
-/* Sideways phones: the frame and sum on the left, the pad on the right, so nothing needs scrolling. */
-@media (max-height: 500px) {
+/* Short screens (small phones in a browser): one line of hint, less space between things. */
+@media (max-height: 700px) {
   .mt {
+    --mt-gap: 8px;
+    --mt-hint-h: 26px;
+  }
+
+  .mt-hint {
+    font-size: 1.1rem;
+  }
+}
+
+/* Wide, not very tall screens (sideways phones and tablets, desktop): the frame and the sum on the left, the pad on
+   the right. */
+@media (orientation: landscape) and (max-height: 820px) {
+  .mt {
+    --key: max(64px, min(84px, calc((100dvh - 124px - var(--mt-hint-h) - var(--mt-gap) - 2 * var(--mt-key-gap)) / 3)));
+    --mt-answers-w: calc(5 * var(--key) + 4 * var(--mt-key-gap));
+    --cell: max(28px, min(84px, calc((var(--mt-w) - var(--mt-answers-w) - 24px) / 5.2),
+      calc((100dvh - 124px - var(--mt-hint-h) - 2 * var(--mt-gap) - var(--mt-sum-h)) / 2.2)));
     display: grid;
     grid-template-columns: auto auto;
     justify-content: center;
     align-items: center;
-    column-gap: calc(var(--gap) * 1.5);
-    row-gap: 8px;
-    --cell: min(56px, calc(var(--mt-w) / 12));
+    column-gap: 24px;
+    row-gap: var(--mt-gap);
+  }
+
+  .mt.mt-has-boxes {
+    --mt-answers-w: calc(3 * var(--choice) + 32px);
   }
 
   .mt-hint {
     grid-column: 1 / -1;
     justify-self: center;
-    min-height: 1.4em;
-    font-size: 1.1rem;
   }
+}
 
-  .mt-board {
-    gap: 8px;
+@media (orientation: landscape) and (max-height: 500px) {
+  .mt {
+    --mt-sum-h: 48px;
   }
 
   .mt-sum {
     font-size: 2rem;
   }
+}
 
-  .mt-key {
+/* Very short sideways phones: the pad in 2 rows, with a tall 0 at the end. */
+@media (orientation: landscape) and (max-height: 370px) {
+  .mt {
     --key: 64px;
+    --mt-answers-w: calc(6 * var(--key) + 5 * var(--mt-key-gap));
+    column-gap: 16px;
+  }
+
+  .mt-pad {
+    grid-template-columns: repeat(6, var(--key));
+  }
+
+  .mt-key[data-n='0'] {
+    grid-column: 6;
+    grid-row: 1 / span 2;
+    height: auto;
   }
 }
 
