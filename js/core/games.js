@@ -4,6 +4,7 @@ import { assertValidLadder } from './ladder.js';
 import demo from '../../games/demo/game.js';
 import arrowPath from '../../games/arrow-path/game.js';
 import patternTrain from '../../games/pattern-train/game.js';
+import makeTen from '../../games/make-ten/game.js';
 import wordCards from '../../games/word-cards/game.js';
 
 /**
@@ -42,7 +43,7 @@ import wordCards from '../../games/word-cards/game.js';
 export const COMING_SOON = [];
 
 /** @type {Game[]} */
-export const GAMES = [arrowPath, patternTrain, wordCards, demo];
+export const GAMES = [arrowPath, patternTrain, makeTen, wordCards, demo];
 
 /**
  * Throws if a game breaks the contract the shell relies on.

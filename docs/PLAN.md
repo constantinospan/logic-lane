@@ -27,7 +27,7 @@ By priority. Each game gets its own idea check (D21) when it's built. Order of t
 | 1 | Arrow Path ✅ | Place arrows to guide the robot to the gem | Done |
 | 2 | Pattern Train ✅ | Spot the pattern and add the next shape, or fill a gap in the middle | Done (D28) |
 | 3 | **Word Cards** (was "Word guessing", being built, D29) | One player describes the word on the card, the others guess. 571 words, ages 5 to 9 | Must have |
-| 4 | Make 10 | Fill the ten-frame: find the number that makes 10 | Should have |
+| 4 | **Make 10** (being built, D30) | Fill the ten-frame: find the number that makes 10 | Should have |
 | 5 | Frog hops | A frog hops along a number line; find the missing start, hop or landing | Should have |
 | 6 | Science play | Guess what will happen, then watch it happen (sink or float, ramps, balances…) | Should have, design talk first |
 | 7 | Shape sorter | Put everyday objects into the right 3D shape bin | Nice to have |
@@ -37,8 +37,7 @@ By priority. Each game gets its own idea check (D21) when it's built. Order of t
 Notes for when each is built (starting points, not decisions):
 - **Pattern train:** built as D28 (2026-11-28).
 - **Word Cards** (was "Word guessing"): built as D29 (2026-11-28).
-- **Make 10:** a ladder from dots only, dots plus the sum, the number only, the `10 = 3 + _` form, to bonds to other
-  numbers.
+- **Make 10:** built as D30 (2026-11-28).
 - **Frog hops:** start, hop or landing can be the missing piece (`7 - _ = 5`). Up to 20 at higher levels.
 - **Science play:** the owner wants her to see how things behave in real life; what and how are still open. Ideas:
   sink or float, ramps and rolling balls, a balance scale, mixing colours, water through pipes, magnets, shadows,
@@ -181,6 +180,9 @@ Notes:
   "All done" screen). Plan reviewed by a fresh agent first (fixed: no new game hook, a game without levels skips the
   picker; pictures' inner ids renamed; the picture test checks it really drew; the timer is a plain timeout so tests
   can fake the clock; sideways phones; the word list is pinned to the game version). Step 10 is already done (D20).
+- Make 10 built (2026-11-28, D30): the fourth game on the ideas list. Idea check: ask twice, then build. The owner
+  chose our own 0–10 pad (with the real keyboard on desktop) over the device keypad, answer boxes on the first
+  dots-only levels, and make 5 to make 9 at the top (one ten-frame, no totals up to 20).
 - Fixed (2026-11-14): the WebKit "New!" update test failed twice in CI. Reproduced in Linux WebKit (Playwright's
   Docker image): 3 of 150 taps on "New!" did nothing, because WebKit lost the "take over" message. The app now
   sends it again every second until the new version takes over (`js/pwa/update.js`). Proven: 300 of 300 passed after

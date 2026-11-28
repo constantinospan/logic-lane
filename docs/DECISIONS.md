@@ -362,7 +362,7 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
 - **Loops:** from level 14, 🔁×2 and 🔁×3 repeat the arrow just before them, and take one slot. The list has too few
   slots to write every step, so a repeat is needed. Debug lists use 🔁 from 24. Repeating a group of moves (e.g.
   stairs) is left for later, as its own request.
-- **Board arrows:** tap a square to turn its arrow (→ ↓ ← ↑, then empty). No limit on arrows; exactly the level's
+- **Board arrows:** tap a square to turn its arrow (← ↑ → ↓, then empty; owner changed the order, 2026-11-28). No limit on arrows; exactly the level's
   number of arrows is the fewest that works (the solver proves it).
 - **Taps mean one thing at every level:** an arrow button adds a move at the end, or replaces the selected slot.
   Tapping a slot selects it. ✖ takes away the selected move, or the last one.
@@ -574,3 +574,31 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   (`tools/word-cards/sheet.mjs`) before merging.
 - **Rejected:** the phone's own emoji (they look different on every device, and the owner said no emojis), a card
   hidden until "Show my word" (owner: no), Got it / Skip buttons (owner: just Previous and Next).
+
+### D30. Make 10 design (2026-11-28, idea check: build after the owner's answers)
+- **The game:** a ten-frame (2 rows of 5) with some counters, and the question "How many more make 10?". A right
+  answer fills the empty spaces with counters of another colour and goes in the dashed `?` box. Our own SVG frame:
+  blue counters, orange for the ones that make it up (Okabe–Ito colours), dark outlines.
+- **How she answers (owner):** our own big on-screen pad, 0 to 10 (1–5 over 6–10, like the frame, then 0), on every
+  device. A tap answers straight away. Not the device's own keypad: it covers the puzzle, iPad shows the full
+  keyboard, it needs a tap to open, and its keys are under 64 px. On desktop the real keyboard works too: digits
+  show in the `?` box, Enter answers, Backspace clears. The first dots-only levels (1–3) use 3 big answer boxes
+  instead (owner), each within 2 of the answer so she has to count.
+- **Ladder (30 levels, 6 per step, Easy 1 / Medium 11 / Hard 21):** dots only (1–6: boxes, then the pad), dots plus
+  the sum (7–12: `6 + ? = 10`, then `? + 6 = 10` too), the number only (13–18), the `10 = 6 + ?` form (19–21, then all
+  four forms mixed 22–24), then make 5 to make 9 on one ten-frame (owner: no totals up to 20): make 5 (25–26), make 6
+  to 9 (27–28) with dots and the sum, then the number only (29–30). Counters fill the frame in reading order; on
+  levels 6, 9, 11, 12, 26 and 28 they sit anywhere. The frame shows only the spaces of the total (make 7 has 7
+  spaces), so "count the empty spaces" still works. Answers are 1 to 9; the pad keeps 0 and 10 so the pad isn't a
+  hint.
+- **Fair puzzles:** the answer is picked first and the frame and sum are built around it. A solver reads the puzzle
+  from the screen alone (it counts the empty spaces, or takes the given number from the total, and both must agree
+  when both show), and must find that answer and exactly one box holding it.
+- **Mistakes:** the wrong number shows softly in the `?` box, wiggles, then clears. That number fades on the pad but
+  can still be tapped. The hint: "Count the empty spaces." when the frame shows, otherwise "Try again. How many
+  more make 10?" (with the puzzle's total). Wrong answers are saved, so a reload keeps the hint and the faded keys.
+- **Fits every screen without scrolling:** the frame shrinks to fit the height (cells never under 28 px), the keys
+  never go under 64 px. Landscape screens up to 820 px tall (sideways phones, tablets, desktop) put the frame and the
+  sum beside the pad; sideways phones under 370 px tall get the pad in 2 rows with a tall 0 at the end. Make 5 shows
+  one row of 5. Tested at 12 screen sizes, from 360x560 and 640x300 to tablets.
+- **🔊:** "How many more make 10?" (or the puzzle's own total).

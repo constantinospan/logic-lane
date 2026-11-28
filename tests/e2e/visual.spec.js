@@ -6,6 +6,7 @@
 // would fail, so the tests skip there. Pictures change only for an intended visual change: see docs/TESTING.md.
 import { expect, hold, readSave, startDemo, tapRightChoice, test } from './fixtures.js';
 import { generate } from '../../games/pattern-train/generate.js';
+import { generate as generateMakeTen } from '../../games/make-ten/generate.js';
 import { createRng } from '../../js/core/rng.js';
 import wordCards from '../../games/word-cards/game.js';
 
@@ -115,6 +116,27 @@ test('pattern train after a mistake', { tag: '@game:pattern-train' }, async ({ p
   await expect(page.locator('.pt-tried')).toHaveCount(1);
   await expect(page.locator('.pt-hint')).not.toHaveText('');
   await snap(page, 'pattern-train-mistake');
+});
+
+// Make 10: one picture per step of the ladder (D30), and one after a mistake.
+const MAKE_TEN = { id: 'make-ten', version: 1, ready: '.mt' };
+for (const [name, level] of /** @type {[string, number][]} */ ([['boxes', 1], ['dots', 5], ['dots-sum', 9],
+  ['sum', 14], ['left', 21], ['make-n', 27]])) {
+  test(`make ten ${name}`, { tag: '@game:make-ten' }, async ({ page }) => {
+    await openPuzzle(page, level, MAKE_TEN);
+    await snap(page, `make-ten-${name}`);
+  });
+}
+
+test('make ten after a mistake', { tag: '@game:make-ten' }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no wiggle mid-picture
+  await openPuzzle(page, 5, MAKE_TEN);
+  const p = generateMakeTen(5, createRng('visual', 5)).puzzle;
+  await page.locator(`.mt-key[data-n="${p.answer === 1 ? 2 : 1}"]`).click(); // a wrong one
+  await expect(page.locator('.mt-tried')).toHaveCount(1);
+  await expect(page.locator('.mt-hint')).not.toHaveText('');
+  await expect(page.locator('.mt-slot')).toHaveText('?'); // the wrong number has cleared
+  await snap(page, 'make-ten-mistake');
 });
 
 // Word Cards (D29): the timer choice, a card, its picture side, the end of the deck, and Continue / New game.

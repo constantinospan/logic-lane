@@ -22,7 +22,7 @@ const ARROW_SVG =
   'fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /** Board mode: each tap on a square turns its arrow to the next way, then back to empty. */
-const CYCLE = /** @type {const} */ ([undefined, 'R', 'D', 'L', 'U']);
+const CYCLE = /** @type {const} */ ([undefined, 'L', 'U', 'R', 'D']);
 
 /**
  * @template {keyof HTMLElementTagNameMap} K
