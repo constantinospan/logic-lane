@@ -116,3 +116,8 @@ Details: [docs/TESTING.md](docs/TESTING.md).
 - Rules for AI agents: [CLAUDE.md](CLAUDE.md)
 - Adding a game: [docs/GAME-API.md](docs/GAME-API.md)
 - Testing: [docs/TESTING.md](docs/TESTING.md)
+
+## Pictures
+Word Cards' pictures are from **Twemoji**, by Twitter, Inc and other contributors (the jdecked/twemoji project,
+version 17.0.3), licensed under Creative Commons Attribution 4.0 (CC BY 4.0). They were combined into one file
+(`games/word-cards/pictures.svg`) and their ids renamed. Everything else is our own.

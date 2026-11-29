@@ -25,8 +25,8 @@ By priority. Each game gets its own idea check (D21) when it's built. Order of t
 | # | Game | One line | To have |
 |---|------|----------|---------|
 | 1 | Arrow Path ✅ | Place arrows to guide the robot to the gem | Done |
-| 2 | **Pattern train** (being built, D28) | Spot the pattern and add the next shape, or fill a gap in the middle | Must have |
-| 3 | Word guessing | One player describes the picture word, the others guess. 500+ words, ages 5 to 9 | Must have |
+| 2 | Pattern Train ✅ | Spot the pattern and add the next shape, or fill a gap in the middle | Done (D28) |
+| 3 | **Word Cards** (was "Word guessing", being built, D29) | One player describes the word on the card, the others guess. 571 words, ages 5 to 9 | Must have |
 | 4 | **Make 10** (being built, D30) | Fill the ten-frame: find the number that makes 10 | Should have |
 | 5 | Frog hops | A frog hops along a number line; find the missing start, hop or landing | Should have |
 | 6 | Science play | Guess what will happen, then watch it happen (sink or float, ramps, balances…) | Should have, design talk first |
@@ -36,10 +36,7 @@ By priority. Each game gets its own idea check (D21) when it's built. Order of t
 
 Notes for when each is built (starting points, not decisions):
 - **Pattern train:** built as D28 (2026-11-28).
-- **Word guessing:** no forbidden words. A picture (emoji) and 🔊 on every card, so a child who can't read the word
-  can still describe it. The word list ships as one file of the site. Word levels: things you can see, then actions
-  and places, then ideas and feelings. No timer unless the owner asks (an optional one is a question for its idea
-  check). Our own name for it.
+- **Word Cards** (was "Word guessing"): built as D29 (2026-11-28).
 - **Make 10:** built as D30 (2026-11-28).
 - **Frog hops:** start, hop or landing can be the missing piece (`7 - _ = 5`). Up to 20 at higher levels.
 - **Science play:** the owner wants her to see how things behave in real life; what and how are still open. Ideas:
@@ -178,6 +175,11 @@ Notes:
   train, about 4 levels per step). Plan reviewed by a fresh agent first (fixed: wrong choices always differ on what
   changes, hints name the real difference, units start at the front up to level 16, a 360 px phone fits 8
   carriages). Step 10 (test scaling) is due: CI was 2m28s after Arrow Path.
+- Word Cards built (2026-11-28, D29): the third game. Idea check: three rounds of questions (timer, what 🔊 says,
+  no levels, buttons, pictures, name), then build with 3 assumptions (Twemoji pictures, layout by screen shape, an
+  "All done" screen). Plan reviewed by a fresh agent first (fixed: no new game hook, a game without levels skips the
+  picker; pictures' inner ids renamed; the picture test checks it really drew; the timer is a plain timeout so tests
+  can fake the clock; sideways phones; the word list is pinned to the game version). Step 10 is already done (D20).
 - Make 10 built (2026-11-28, D30): the fourth game on the ideas list. Idea check: ask twice, then build. The owner
   chose our own 0–10 pad (with the real keyboard on desktop) over the device keypad, answer boxes on the first
   dots-only levels, and make 5 to make 9 at the top (one ten-frame, no totals up to 20).

@@ -126,8 +126,8 @@ Big game tiles, tap to play. No profiles, no long-term progress shown.
 1. **Arrow path** (first): place arrows to guide a character to the treasure; later levels add loops and debugging.
 2. **Pattern train** (was "What comes next?"): spot the pattern and add the next shape. Moved up to second
    (owner, 2026-11-28): the better puzzle to build next.
-3. **Word guessing**: one player describes a word, the others guess; no forbidden words. Words for 5–9 year olds
-   (was 5–7, owner 2026-11-28), a pool of 500+ words if possible. Our own name for it.
+3. **Word Cards** (was "Word guessing"): one player describes a word, the others guess; no forbidden words. Words
+   for 5–9 year olds (was 5–7, owner 2026-11-28), a pool of 500+ words. Design: D29.
 4. The rest, by priority: the "Game ideas" list in `PLAN.md`.
 
 ### D14. Difficulty: one ladder per game, chosen before every game
@@ -543,6 +543,37 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   colour is the puzzle itself. The colours are picked so red-green colour blindness can still tell them apart, and
   every carriage and choice has its colour in its name for screen readers.
 
+### D29. Word Cards design (owner, 2026-11-28, idea check: build)
+- **The game:** one player reads the word on the card and describes it; the others guess. No forbidden words, no
+  scores, no teams, no winners, no cheer. The card shows only the word. A button on the card turns it over to show a
+  picture of the word, with the word small under it, for words she finds hard to describe. Each new card starts word
+  side up. The top-bar 🔊 reads the word aloud (owner chose this, knowing the guessers hear it too).
+- **Buttons:** only **← Previous** and **Next →**. On desktop, and on tablets and phones held sideways, both sit under
+  the card, Previous on the left and Next on the right, far apart so a slip doesn't hit the wrong one. On phones and
+  tablets held upright, Previous is above the card and Next below it. Previous is greyed out on the first card.
+- **No levels (an exception to D12 and D14):** one mixed deck of the whole word list, no ladder, no Easy/Medium/Hard,
+  and no solver, because there's nothing to solve or make harder. A game without a ladder skips the picker: it goes
+  straight in, or shows Continue and New game when there's a game to resume (D7 unchanged). No level indicator, so
+  no long-press seed; the seed is still saved and fixes the deck for bug reports.
+- **No repeats within a game:** every Start shuffles the whole list from a new seed and plays through it. After the
+  last card, "All done!" and Play again shuffle it again (the same timer). Words may repeat from one game to the next
+  (owner: fine, the pool is big). Changing the word list changes the deck for a seed, so it needs a version bump (a
+  test pins the list to the version).
+- **Timer (an exception to "no timers", owner asked):** off unless chosen, and chosen only before the game starts:
+  Off, 30, 60 or 90 seconds per card. A thin bar on the card runs down. At zero the card shows "Time!" and waits: no
+  sound, nothing lost, nothing moves on by itself. Next or Previous starts it again.
+- **Words:** 571 words a 5 to 9 year old can describe: animals, food, home things, tools, school, toys, clothes,
+  sport, things people do, music, make-believe, vehicles, weather and space, plants, body, jobs, places and
+  feelings. Left out: weapons, alcohol, smoking, needles, death, religion, flags and anything a picture could make
+  look like another word. Fewer good words beat padding (owner wanted a big pool so it stays fresh).
+- **Pictures:** Twemoji (CC BY 4.0, by Twitter, Inc and other contributors, jdecked/twemoji v17.0.3), not drawn by
+  us: our own drawings would cap the pool at about 150. Only the used ones are combined into one file,
+  `games/word-cards/pictures.svg`, by a dev tool (`tools/word-cards/pictures.mjs`) that renames their inner ids and
+  refuses anything that isn't drawing. One file keeps offline install to one request. Credit in plain text, with no
+  link: inside the picture file and in the README. Every picture was checked by eye; the owner checks a picture sheet
+  (`tools/word-cards/sheet.mjs`) before merging.
+- **Rejected:** the phone's own emoji (they look different on every device, and the owner said no emojis), a card
+  hidden until "Show my word" (owner: no), Got it / Skip buttons (owner: just Previous and Next).
 
 ### D30. Make 10 design (2026-11-28, idea check: build after the owner's answers)
 - **The game:** a ten-frame (2 rows of 5) with some counters, and the question "How many more make 10?". A right

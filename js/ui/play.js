@@ -35,12 +35,12 @@ export function renderPlay(root, game, startRecord, store) {
   const showPuzzle = () => {
     mounted?.destroy();
     const puzzle = game.createPuzzle(record.level, createRng(record.seed, record.level));
-    bar.setLevel({
-      level: record.level,
-      n: record.n % game.ladder.puzzlesPerLevel,
-      perLevel: game.ladder.puzzlesPerLevel,
-      seed: record.seed,
-    });
+    const ladder = game.ladder;
+    bar.setLevel(
+      ladder
+        ? { level: record.level, n: record.n % ladder.puzzlesPerLevel, perLevel: ladder.puzzlesPerLevel, seed: record.seed }
+        : null, // no levels (D29): no level indicator
+    );
     bar.setInstruction(game.instruction(record.level));
     let solvedOnce = false;
     mounted = game.mount(area, puzzle, {
@@ -55,7 +55,8 @@ export function renderPlay(root, game, startRecord, store) {
         if (solvedOnce) return;
         solvedOnce = true;
         // Save the next puzzle first, so a refresh during the celebration doesn't replay this one.
-        record = { ...record, ...nextPosition(game.ladder, record), seed: newSeed(), state: null };
+        const position = ladder ? nextPosition(ladder, record) : { level: 1, n: record.n + 1 };
+        record = { ...record, ...position, seed: newSeed(), state: null };
         save();
         cancelCelebration = celebrate(root, () => {
           cancelCelebration = null;

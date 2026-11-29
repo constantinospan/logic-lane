@@ -5,6 +5,7 @@ import demo from '../../games/demo/game.js';
 import arrowPath from '../../games/arrow-path/game.js';
 import patternTrain from '../../games/pattern-train/game.js';
 import makeTen from '../../games/make-ten/game.js';
+import wordCards from '../../games/word-cards/game.js';
 
 /**
  * What a game gets from the shell while a puzzle is on screen.
@@ -27,7 +28,8 @@ import makeTen from '../../games/make-ten/game.js';
  * @property {string} icon  An emoji for the tile.
  * @property {number} version  Bump when createPuzzle changes, so old saves (old seeds) are dropped.
  * @property {boolean} [hidden]  Not shown on the home screen (e.g. the demo game).
- * @property {import('./ladder.js').Ladder} ladder
+ * @property {import('./ladder.js').Ladder} [ladder]  Levels and the Easy/Medium/Hard picker (D14). A game without
+ *   one (Word Cards, D29) is one endless puzzle at level 1: it skips the picker and gets no level indicator.
  * @property {(level: number) => string} instruction  Default text for 🔊 at this level.
  * @property {(level: number, rng: import('./rng.js').Rng) => unknown} createPuzzle  Must be deterministic:
  *   the same rng (same seed and level) always gives the same puzzle.
@@ -41,9 +43,17 @@ import makeTen from '../../games/make-ten/game.js';
 export const COMING_SOON = [];
 
 /** @type {Game[]} */
-export const GAMES = [arrowPath, patternTrain, makeTen, demo];
+export const GAMES = [arrowPath, patternTrain, makeTen, wordCards, demo];
 
-for (const game of GAMES) assertValidLadder(game.ladder);
+/**
+ * Throws if a game breaks the contract the shell relies on.
+ * @param {Game} game
+ */
+export function assertValidGame(game) {
+  if (game.ladder) assertValidLadder(game.ladder);
+}
+
+for (const game of GAMES) assertValidGame(game);
 
 /**
  * @param {string} id
