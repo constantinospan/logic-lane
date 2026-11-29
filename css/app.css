@@ -1325,6 +1325,26 @@ button {
   transform: rotateY(180deg);
 }
 
+/* WebKit (Safari, every iPad browser) ignores backface-visibility here and draws the back face, mirrored, over the
+   word. So the turned-away face is also hidden, switching halfway through the turn, when the card is edge-on. */
+.wc-back,
+.wc-front {
+  transition: visibility 0s 0.25s;
+}
+
+.wc-back,
+.wc-flipped .wc-front {
+  visibility: hidden;
+}
+
+.wc-flipped .wc-back {
+  visibility: visible;
+}
+
+.wc-no-motion .wc-face {
+  transition: none;
+}
+
 .wc-word {
   font-size: clamp(40px, 11vw, 80px);
   font-weight: 800;

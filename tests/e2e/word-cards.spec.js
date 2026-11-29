@@ -115,8 +115,14 @@ test.describe('Word Cards', { tag: '@game:word-cards' }, () => {
   test('the picture button turns the card over to a real picture, and back', async ({ page }) => {
     await open(page, { timer: 0, i: 3, round: 0 });
     const word = wordAt(3);
+    // Only the face that's turned towards her is drawn. WebKit ignores backface-visibility here and showed the
+    // picture, mirrored, over the word (PR #76's tablet screenshot), so the turned-away face is hidden too.
+    await expect(page.locator('.wc-front')).toBeVisible();
+    await expect(page.locator('.wc-back')).toBeHidden();
     await page.getByRole('button', { name: 'Show the picture' }).click();
     await expect(page.locator('.wc-card')).toHaveClass(/wc-flipped/);
+    await expect(page.locator('.wc-back')).toBeVisible();
+    await expect(page.locator('.wc-front')).toBeHidden();
     await expect(page.getByRole('img', { name: word })).toBeVisible();
     await expect(page.locator('.wc-word-small')).toHaveText(word);
     // The picture really drew: a <use> that failed to load has no size.
@@ -124,11 +130,14 @@ test.describe('Word Cards', { tag: '@game:word-cards' }, () => {
       .toBeGreaterThan(0);
     await page.getByRole('button', { name: 'Show the word' }).click();
     await expect(page.locator('.wc-card')).not.toHaveClass(/wc-flipped/);
+    await expect(page.locator('.wc-front')).toBeVisible();
+    await expect(page.locator('.wc-back')).toBeHidden();
     // A new card always starts on the word side, at once: no turning back that would show the next card's picture.
     await page.getByRole('button', { name: 'Show the picture' }).click();
     await page.getByRole('button', { name: 'Next' }).click();
     await expect(page.locator('.wc-card')).not.toHaveClass(/wc-flipped/);
     expect(await page.locator('.wc-inner').evaluate((el) => getComputedStyle(el).transform)).toMatch(/^none$|^matrix\(1, 0, 0, 1, 0, 0\)$/);
+    expect(await page.locator('.wc-back').evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden'); // at once
     await expect(page.getByRole('button', { name: 'Show the picture' })).toBeVisible();
   });
 
