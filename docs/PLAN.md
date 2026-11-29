@@ -29,7 +29,7 @@ By priority. Each game gets its own idea check (D21) when it's built. Order of t
 | 3 | **Word Cards** (was "Word guessing", being built, D29) | One player describes the word on the card, the others guess. 571 words, ages 5 to 9 | Must have |
 | 4 | **Make 10** (being built, D30) | Fill the ten-frame: find the number that makes 10 | Should have |
 | 5 | Frog hops | A frog hops along a number line; find the missing start, hop or landing | Should have |
-| 6 | Science play | Guess what will happen, then watch it happen (sink or float, ramps, balances…) | Should have, design talk first |
+| 6 | **Seesaw** (Science play, being built, D31) | Guess which way the seesaw tips, then make it level and weigh mystery bags | Should have |
 | 7 | Shape sorter | Put everyday objects into the right 3D shape bin | Nice to have |
 | 8 | What's it made of? | Match objects to wood, metal, glass or plastic | Parked |
 | 9 | Feelings faces | Guess how a character feels from a picture (our own characters) | Parked |
@@ -39,9 +39,10 @@ Notes for when each is built (starting points, not decisions):
 - **Word Cards** (was "Word guessing"): built as D29 (2026-11-28).
 - **Make 10:** built as D30 (2026-11-28).
 - **Frog hops:** start, hop or landing can be the missing piece (`7 - _ = 5`). Up to 20 at higher levels.
-- **Science play:** the owner wants her to see how things behave in real life; what and how are still open. Ideas:
-  sink or float, ramps and rolling balls, a balance scale, mixing colours, water through pipes, magnets, shadows,
-  melting and freezing. The physics is our own small code, no engine package.
+- **Science play:** built as Seesaw, D31 (2026-11-29), after a design talk. Other experiments can come later as
+  their own games, each with its own idea check: shadows (a lamp, true geometry) and water and pipes (water can't
+  rise above its tank) were the next best. Sink or float, ramps and magnets were left out because a simple version
+  could teach her something false. A "Science" corner on the home screen once there are 2 or 3.
 - **Shape sorter:** ball, tin, box, cone, dice into sphere, cylinder, cuboid, cone, cube; 🔊 says the names. Our own
   SVG drawings.
 
@@ -188,6 +189,11 @@ Notes:
 - Make 10 built (2026-11-28, D30): the fourth game on the ideas list. Idea check: ask twice, then build. The owner
   chose our own 0–10 pad (with the real keyboard on desktop) over the device keypad, answer boxes on the first
   dots-only levels, and make 5 to make 9 at the top (one ten-frame, no totals up to 20).
+- Seesaw built (2026-11-29, D31): game 6 on the ideas list ("Science play"), built before Frog hops because the
+  owner asked for it. A design talk first (6 ideas, judged on what a simple simulation can show truthfully), then the
+  idea check: one question (can "level" be the answer in levels 1–4? yes), then build with 3 assumptions (⚖️ tile,
+  half and half kinds on 9–20, the hint words). The hint says "This side goes down", not "is heavier": a block far
+  out pushes harder without being heavier.
 - Word Cards follow-ups (2026-11-29, after the AI review of PR #76): a big, bold "Time!", and opening Word Cards no
   longer replaces another game's save (only Start does). Each game keeping its own save is noted for later (D7).
 - Fixed (2026-11-14): the WebKit "New!" update test failed twice in CI. Reproduced in Linux WebKit (Playwright's

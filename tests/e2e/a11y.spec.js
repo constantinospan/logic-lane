@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, hold, startDemo, tapWrongChoice, test } from './fixtures.js';
 import { generate } from '../../games/pattern-train/generate.js';
 import { generate as generateMakeTen } from '../../games/make-ten/generate.js';
+import { generate as generateSeesaw } from '../../games/seesaw/generate.js';
 import { createRng } from '../../js/core/rng.js';
 
 /**
@@ -90,6 +91,27 @@ for (const level of [1, 5, 9, 21, 27]) {
     await page.locator(`[data-n="${wrong}"]`).click();
     await expect(page.locator('.mt-hint')).not.toHaveText(''); // the hint and a faded number are on screen
     await expect(page.locator('.mt-tried')).toHaveCount(1);
+    expect(await violations(page)).toEqual([]);
+  });
+}
+
+for (const level of [1, 5, 17, 21]) {
+  test(`Seesaw level ${level} has no accessibility problems`, { tag: '@game:seesaw' }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    await page.evaluate((lvl) => {
+      const save = { gameId: 'seesaw', gameVersion: 1, level: lvl, n: 0, seed: 'a11y00', state: null,
+        active: true, savedAt: Date.now() };
+      localStorage.setItem('logic-lane:resume', JSON.stringify(save));
+    }, level);
+    await page.goto('./#/play/seesaw');
+    await expect(page.locator('.ss-stage')).toBeVisible();
+    expect(await violations(page)).toEqual([]); // fresh, with Go waiting for a guess on "which way?"
+    const p = generateSeesaw(level, createRng('a11y00', level)).puzzle;
+    if (p.kind === 'guess') await page.locator(`.ss-guess[data-tip="${p.answer === 'left' ? 'right' : 'left'}"]`).click();
+    await page.getByRole('button', { name: 'Go!' }).click(); // a wrong guess, or Go before it's level
+    await expect(page.locator('.ss-hint')).not.toHaveText('');
+    await expect(page.locator('.ss')).not.toHaveClass(/ss-free/);
     expect(await violations(page)).toEqual([]);
   });
 }

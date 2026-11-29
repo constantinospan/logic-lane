@@ -6,6 +6,7 @@ import arrowPath from '../../games/arrow-path/game.js';
 import patternTrain from '../../games/pattern-train/game.js';
 import makeTen from '../../games/make-ten/game.js';
 import wordCards from '../../games/word-cards/game.js';
+import seesaw from '../../games/seesaw/game.js';
 
 /**
  * What a game gets from the shell while a puzzle is on screen.
@@ -43,7 +44,7 @@ import wordCards from '../../games/word-cards/game.js';
 export const COMING_SOON = [];
 
 /** @type {Game[]} */
-export const GAMES = [arrowPath, patternTrain, makeTen, wordCards, demo];
+export const GAMES = [arrowPath, patternTrain, makeTen, wordCards, seesaw, demo];
 
 /**
  * Throws if a game breaks the contract the shell relies on.

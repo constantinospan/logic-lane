@@ -128,7 +128,9 @@ Big game tiles, tap to play. No profiles, no long-term progress shown.
    (owner, 2026-11-28): the better puzzle to build next.
 3. **Word Cards** (was "Word guessing"): one player describes a word, the others guess; no forbidden words. Words
    for 5–9 year olds (was 5–7, owner 2026-11-28), a pool of 500+ words. Design: D29.
-4. The rest, by priority: the "Game ideas" list in `PLAN.md`.
+4. **Seesaw** ("Science play" on the ideas list): weight and distance on a seesaw. Built before Frog hops because
+   the owner asked for it (2026-11-29). Design: D31.
+5. The rest, by priority: the "Game ideas" list in `PLAN.md`.
 
 ### D14. Difficulty: one ladder per game, chosen before every game
 - Every game starts with a difficulty picker (shared screen, built once): Easy / Medium / Hard.
@@ -605,3 +607,45 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   sum beside the pad; sideways phones under 370 px tall get the pad in 2 rows with a tall 0 at the end. Make 5 shows
   one row of 5. Tested at 12 screen sizes, from 360x560 and 640x300 to tablets.
 - **🔊:** "How many more make 10?" (or the puzzle's own total).
+
+### D31. Seesaw design (owner, 2026-11-29, design talk, then idea check: build after one answer)
+- **Why a seesaw:** the owner asked for "science play" that gives her real experience of how things behave. Of the
+  ideas talked through (sink or float, ramps and balls, a balance, water and pipes, shadows, magnets), the seesaw is a
+  real puzzle with a right answer, its physics is exactly true in a few lines of our own code (each side pushes
+  with weight × distance from the middle), and it's cheap to test well. Sink or float and magnets can't be simulated
+  truthfully (we'd need a list of facts, and some objects are "it depends"); ramps need real motion maths to avoid
+  balls that stop dead or fall straight down. Balance only: other experiments come later as their own games.
+- **The game:** a wooden seesaw on a triangle, 3 pegs each side (1, 2 and 3 steps from the middle). Props under the
+  ends hold it level. She taps **Go!**, the props slide away, and it tips until one end touches the ground, or stays
+  level. The plank is balanced on its middle, so its own weight doesn't count (true of a real seesaw). Two kinds of
+  puzzle: **Which way?** (the blocks are on; she taps Left, Level or Right, then Go) and **Make it level** (some
+  blocks are fixed with a pin; she drags the others from the tray). Any balance wins; there's no "fewest blocks"
+  goal.
+- **Ladder (30 levels, Easy 1 / Medium 11 / Hard 21):** which way, one plain block each side (1–4; the end or next to
+  the middle first, then any peg). "Level" is sometimes the answer from level 1: both blocks at the same distance
+  (owner's answer to the idea check). Make it level with one block (5–8: copy a block, then one each side already).
+  Heavier blocks of 2 or 3 dots at the same distance, so the dots decide (9–12). Weight and distance together (13–20),
+  with 1 spare block in the tray, then 2; about half the "which way?" puzzles fool a child who only counts dots.
+  Mystery bags (21–30): a sack with "?" and a new weight from 1 to 6 every puzzle; she balances it with blocks and
+  it says "The bag weighs 3!". First weighed at the same distance with blocks 1, 2 and 3 (21–23), then anywhere
+  (24–25), then a bag far out that blocks at its own distance can't balance (26–28), then a bag with a fixed block
+  (29–30). About half the puzzles on 9–20 are each kind. The bag's weight is random, so the game never claims a
+  real object weighs something.
+- **Pieces:** a block with 2 dots is 2 squares stuck together and weighs exactly 2 plain ones. Blocks on one peg
+  stack. The bag is the same size whatever it weighs. Blocks she can move are blue; fixed ones are orange with a red
+  pin (so not by colour alone). Our own SVG; the guess buttons show a small tipped seesaw and a word.
+- **Moving blocks:** drag with pointer events. Let go anywhere over the seesaw and the block snaps to the nearest
+  peg (a dashed column shows where); anywhere else puts it back in the tray. A tap without a drag says "Drag it up to
+  the seesaw." On a 360 px phone the pegs are about 48 px apart: the snap means she never has to hit one exactly.
+  Tray blocks and buttons are at least 64 px.
+- **Mistakes:** it does what a real seesaw would, and the hint says what happened: "This side goes down. Try
+  again." with a red arrow over that side, or "It stays level. Try again." Never "is heavier": a block far out
+  pushes harder without being heavier. Then the props come back; her blocks stay, and a tried guess is marked (pale,
+  dashed edge) but can still be tapped. Blocks, their order and tried guesses are saved for a reload.
+- **Fair puzzles (D12):** "which way?" picks the answer first (each of the three about a third of the time) and
+  places blocks until the seesaw really does that. "Make it level" builds a balanced seesaw first (the fixed blocks
+  and the generator's own answer), then puts the answer's blocks in the tray with the spares; for bags, the answer's
+  blocks come first and the bag gets the weight that balances them. A solver tries every way to place the tray
+  blocks (at most 4 blocks, 7 spots each: 2,401 ways) and must find one; no puzzle starts level. The unit tests check
+  every puzzle with their own copy of the physics.
+- **🔊:** "Which way will it tip?", "Make it level.", "How heavy is the bag?", and the hints. Home tile: "Seesaw" ⚖️.

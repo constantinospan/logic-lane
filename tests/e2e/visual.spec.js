@@ -7,6 +7,7 @@
 import { expect, hold, readSave, startDemo, tapRightChoice, test } from './fixtures.js';
 import { generate } from '../../games/pattern-train/generate.js';
 import { generate as generateMakeTen } from '../../games/make-ten/generate.js';
+import { generate as generateSeesaw } from '../../games/seesaw/generate.js';
 import { createRng } from '../../js/core/rng.js';
 import wordCards from '../../games/word-cards/game.js';
 
@@ -31,14 +32,15 @@ test.beforeEach(async ({ context }) => {
  * @param {import('@playwright/test').Page} page
  * @param {number} level
  * @param {{ id: string, version: number, ready: string }} game  `ready`: a selector that shows the puzzle is drawn.
+ * @param {unknown} [state]  Progress saved inside the puzzle (null: a fresh puzzle).
  */
-async function openPuzzle(page, level = 1, game = { id: 'demo', version: 1, ready: '.demo-choice' }) {
+async function openPuzzle(page, level = 1, game = { id: 'demo', version: 1, ready: '.demo-choice' }, state = null) {
   await page.goto('./');
-  await page.evaluate(([lvl, id, version]) => {
-    const save = { gameId: id, gameVersion: version, level: lvl, n: 0, seed: 'visual', state: null, active: true,
+  await page.evaluate(([lvl, id, version, st]) => {
+    const save = { gameId: id, gameVersion: version, level: lvl, n: 0, seed: 'visual', state: st, active: true,
       savedAt: Date.now() };
     localStorage.setItem('logic-lane:resume', JSON.stringify(save));
-  }, /** @type {[number, string, number]} */ ([level, game.id, game.version]));
+  }, /** @type {[number, string, number, unknown]} */ ([level, game.id, game.version, state]));
   await page.goto(`./#/play/${game.id}`);
   await expect(page.locator(game.ready).first()).toBeVisible();
   expect(await readSave(page)).toMatchObject({ gameId: game.id, level, seed: 'visual' }); // really the fixed puzzle
@@ -137,6 +139,38 @@ test('make ten after a mistake', { tag: '@game:make-ten' }, async ({ page }) => 
   await expect(page.locator('.mt-hint')).not.toHaveText('');
   await expect(page.locator('.mt-slot')).toHaveText('?'); // the wrong number has cleared
   await snap(page, 'make-ten-mistake');
+});
+
+// Seesaw: a picture for each kind of puzzle on the ladder (D31), blocks on the seesaw, and one after a mistake.
+const SEESAW = { id: 'seesaw', version: 1, ready: '.ss-stage' };
+for (const [name, level] of /** @type {[string, number][]} */ ([['guess', 1], ['copy', 5], ['heavy', 10],
+  ['bag', 21], ['bag-block', 29]])) {
+  test(`seesaw ${name}`, { tag: '@game:seesaw' }, async ({ page }) => {
+    await openPuzzle(page, level, SEESAW);
+    await snap(page, `seesaw-${name}`);
+  });
+}
+
+test('seesaw with blocks on it', { tag: '@game:seesaw' }, async ({ page }) => {
+  // Level 13's answer, put on by hand: blocks stack on their pegs.
+  const { solution } = generateSeesaw(13, createRng('visual', 13));
+  if (!solution) throw new Error('level 13 for this seed is a "make it level" puzzle');
+  const order = solution.flatMap((d, i) => (d === 0 ? [] : [i])).filter((i) => i >= 2);
+  await openPuzzle(page, 13, SEESAW, { spots: solution, order, tried: [] });
+  await expect(page.locator('.ss-movable').first()).toBeVisible();
+  await snap(page, 'seesaw-placed');
+});
+
+test('seesaw after a mistake', { tag: '@game:seesaw' }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no tipping mid-picture
+  await openPuzzle(page, 1, SEESAW);
+  const p = generateSeesaw(1, createRng('visual', 1)).puzzle;
+  await page.locator(`.ss-guess[data-tip="${p.answer === 'left' ? 'right' : 'left'}"]`).click(); // a wrong one
+  await page.getByRole('button', { name: 'Go!' }).click();
+  await expect(page.locator('.ss-tried')).toHaveCount(1);
+  await expect(page.locator('.ss-hint')).not.toHaveText('');
+  await expect(page.locator('.ss')).not.toHaveClass(/ss-free/); // the props are back
+  await snap(page, 'seesaw-mistake');
 });
 
 // Word Cards (D29): the timer choice, a card, its picture side, the end of the deck, and Continue / New game.
