@@ -1095,6 +1095,26 @@ button {
   }
 }
 
+/* Very short sideways phones: smaller tray and guess buttons (still 64 px or more), so nothing scrolls. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .ss {
+    --ss-gap: 6px;
+    --ss-controls-h: 72px;
+  }
+
+  .ss-tray-block svg {
+    width: 28px;
+  }
+
+  .ss-guess svg {
+    width: 48px;
+  }
+
+  .ss-guess {
+    font-size: 1rem;
+  }
+}
+
 /* Wide, not very tall screens (sideways phones and tablets, desktop): the frame and the sum on the left, the pad on
    the right. */
 @media (orientation: landscape) and (max-height: 820px) {
@@ -1487,5 +1507,311 @@ button {
 @media (max-width: 359px) {
   .wc-timers {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- Seesaw ---------- */
+
+/* The seesaw fills what's left of the screen's height (124 px is the top bar and the screen's own padding). The tray
+   and buttons are tapped and dragged, so they never go under 64 px. */
+.ss {
+  --ss-gap: var(--gap);
+  --ss-hint-h: 76px; /* two lines of hint */
+  --ss-controls-h: 112px; /* the tray or the guess buttons */
+  --ss-go-h: 72px;
+  --ss-stage-h: max(190px, min(520px,
+    calc(100dvh - 124px - var(--ss-hint-h) - var(--ss-controls-h) - var(--ss-go-h) - 3 * var(--ss-gap))));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ss-gap);
+}
+
+.ss-hint {
+  margin: 0;
+  min-height: var(--ss-hint-h);
+  display: flex;
+  align-items: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.ss-stage {
+  position: relative;
+  width: min(100%, 800px);
+  height: var(--ss-stage-h);
+  touch-action: none; /* a drag moves the block, not the page */
+}
+
+.ss-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The plank turns on the top of the triangle (set in the page), after the props have slid away. */
+.ss-beam {
+  transform-box: view-box;
+  transition: transform 0.8s cubic-bezier(0.55, 0, 0.75, 0.6);
+}
+
+.ss-free .ss-beam {
+  transition-delay: 0.3s;
+}
+
+.ss[data-tip='left'] .ss-beam {
+  transform: rotate(calc(-1 * var(--ss-angle)));
+}
+
+.ss[data-tip='right'] .ss-beam {
+  transform: rotate(var(--ss-angle));
+}
+
+.ss-prop {
+  transform-box: view-box;
+  transition: transform 0.3s ease-in, opacity 0.3s ease-in;
+}
+
+.ss-free .ss-prop-left {
+  transform: translateX(-90px);
+  opacity: 0;
+}
+
+.ss-free .ss-prop-right {
+  transform: translateX(90px);
+  opacity: 0;
+}
+
+/* The arrow over the side that went down shows once it's down. */
+.ss-arrow {
+  opacity: 0;
+}
+
+.ss-free[data-tip='left'] .ss-arrow-left,
+.ss-free[data-tip='right'] .ss-arrow-right {
+  opacity: 1;
+  transition: opacity 0.2s ease-out 1.1s;
+}
+
+/* Where a dragged block will land. */
+.ss-slot {
+  fill: transparent;
+}
+
+.ss-slot.ss-target {
+  fill: rgba(42, 157, 143, 0.18);
+  stroke: var(--brand);
+  stroke-width: 4;
+  stroke-dasharray: 12 8;
+}
+
+.ss-movable {
+  cursor: grab;
+}
+
+.ss-lifted {
+  opacity: 0.3;
+}
+
+.ss-ghost {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 4px rgba(31, 41, 51, 0.25));
+}
+
+.ss-ghost svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ss-tray,
+.ss-guesses {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 12px;
+  min-height: var(--ss-controls-h);
+}
+
+.ss-tray {
+  touch-action: none;
+}
+
+/* A block in the tray: one dot is short, three dots are tall, like on the seesaw. */
+.ss-tray-block {
+  flex: 0 1 72px;
+  min-width: 64px;
+  height: var(--ss-controls-h);
+  padding: 6px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: none;
+  cursor: grab;
+}
+
+.ss-tray-block svg {
+  display: block;
+  width: 44px;
+  height: auto;
+}
+
+.ss-guess {
+  flex: 0 1 104px;
+  min-width: 64px;
+  height: var(--ss-controls-h);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ss-guess svg {
+  display: block;
+  width: 72px;
+  height: auto;
+}
+
+.ss-guess[aria-pressed='true'] {
+  background: #d8f3ef;
+  outline: 4px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* A guess she already tried: pale, with a dashed edge (not colour alone), still tappable. */
+.ss-guess.ss-tried {
+  background: #e4e7eb;
+  box-shadow: none;
+  outline: 3px dashed var(--ink-soft);
+  outline-offset: -6px;
+}
+
+.ss-guess.ss-tried[aria-pressed='true'] {
+  outline: 4px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.ss-go {
+  min-width: 168px;
+  height: var(--ss-go-h);
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.ss-go:disabled {
+  background: #e4e7eb;
+  color: var(--ink-soft);
+  box-shadow: none;
+}
+
+.ss-done .ss-tray,
+.ss-done .ss-guesses,
+.ss-done .ss-go,
+.ss-free .ss-tray,
+.ss-free .ss-guesses {
+  pointer-events: none;
+}
+
+.ss-sparkle {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 4rem;
+  animation: pop 0.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-beam,
+  .ss-prop,
+  .ss-free .ss-arrow-left,
+  .ss-free .ss-arrow-right {
+    transition: none;
+  }
+
+  .ss-sparkle {
+    animation: none;
+  }
+}
+
+/* Short screens (small phones in a browser): one line of hint, less space between things. */
+@media (max-height: 700px) {
+  .ss {
+    --ss-gap: 8px;
+    --ss-hint-h: 26px;
+    --ss-controls-h: 96px;
+    --ss-go-h: 64px;
+  }
+
+  .ss-hint {
+    font-size: 1.1rem;
+  }
+}
+
+/* Very short sideways phones: smaller tray and guess buttons (still 64 px or more), so nothing scrolls. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .ss {
+    --ss-gap: 6px;
+    --ss-controls-h: 72px;
+  }
+
+  .ss-tray-block svg {
+    width: 28px;
+  }
+
+  .ss-guess svg {
+    width: 48px;
+  }
+
+  .ss-guess {
+    font-size: 1rem;
+  }
+}
+
+/* Wide, not very tall screens (sideways phones and tablets, desktop): the seesaw on the left, the tray or the guess
+   buttons and Go on the right. */
+@media (orientation: landscape) and (max-height: 820px) {
+  .ss {
+    --ss-stage-h: max(120px, min(560px, calc(100dvh - 124px - var(--ss-hint-h) - var(--ss-gap))));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    justify-items: center;
+    column-gap: 24px;
+    row-gap: var(--ss-gap);
+  }
+
+  .ss-hint {
+    grid-column: 1 / -1;
+  }
+
+  .ss-stage {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+
+  .ss-tray,
+  .ss-guesses {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .ss-go {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
   }
 }
