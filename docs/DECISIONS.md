@@ -553,15 +553,16 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   tablets held upright, Previous is above the card and Next below it. Previous is greyed out on the first card.
 - **No levels (an exception to D12 and D14):** one mixed deck of the whole word list, no ladder, no Easy/Medium/Hard,
   and no solver, because there's nothing to solve or make harder. A game without a ladder skips the picker: it goes
-  straight in, or shows Continue and New game when there's a game to resume (D7 unchanged). No level indicator, so
-  no long-press seed; the seed is still saved and fixes the deck for bug reports.
+  straight in, or shows Continue and New game when there's a game to resume (D7 unchanged). Opening it from the home
+  tile saves nothing until Start, so it keeps another game's save (owner, 2026-11-29). No level indicator, so no
+  long-press seed; the seed is still saved and fixes the deck for bug reports.
 - **No repeats within a game:** every Start shuffles the whole list from a new seed and plays through it. After the
   last card, "All done!" and Play again shuffle it again (the same timer). Words may repeat from one game to the next
   (owner: fine, the pool is big). Changing the word list changes the deck for a seed, so it needs a version bump (a
   test pins the list to the version).
 - **Timer (an exception to "no timers", owner asked):** off unless chosen, and chosen only before the game starts:
-  Off, 30, 60 or 90 seconds per card. A thin bar on the card runs down. At zero the card shows "Time!" and waits: no
-  sound, nothing lost, nothing moves on by itself. Next or Previous starts it again.
+  Off, 30, 60 or 90 seconds per card. A thin bar on the card runs down. At zero the card shows a big, bold "Time!" and
+  waits: no sound, no animation, nothing lost, nothing moves on by itself. Next or Previous starts it again.
 - **Words:** 571 words a 5 to 9 year old can describe: animals, food, home things, tools, school, toys, clothes,
   sport, things people do, music, make-believe, vehicles, weather and space, plants, body, jobs, places and
   feelings. Left out: weapons, alcohol, smoking, needles, death, religion, flags and anything a picture could make

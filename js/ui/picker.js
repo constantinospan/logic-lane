@@ -6,6 +6,7 @@ import { createTopBar } from './topbar.js';
 import { startLevel } from '../core/ladder.js';
 import { newSeed } from '../core/rng.js';
 import { versionOf } from '../core/games.js';
+import { renderPlay } from './play.js';
 
 /** @type {{ id: import('../core/ladder.js').Difficulty, icon: string, word: string }[]} */
 const CHOICES = [
@@ -26,17 +27,20 @@ export function renderPicker(root, game, store) {
   // A game without levels that never got past its own start screen (state still null) has nothing to continue.
   const resumable = saved !== null && saved.gameId === game.id && (Boolean(ladder) || saved.state !== null);
 
+  /** @param {number} level @returns {import('../core/storage.js').ResumeRecord} */
+  const fresh = (level) => ({
+    gameId: game.id, gameVersion: game.version, level, n: 0, seed: newSeed(), state: null, active: true,
+  });
   /** @param {number} level */
-  const begin = (level) => {
-    store.save({ gameId: game.id, gameVersion: game.version, level, n: 0, seed: newSeed(), state: null, active: true });
-  };
+  const begin = (level) => store.save(fresh(level));
 
-  // A game without levels (D29) has nothing to pick: straight in, unless there's a game to continue. Like starting
-  // any game, this replaces another game's save (D7: one resume slot).
+  // A game without levels (D29) has nothing to pick: straight in, unless there's a game to continue. Nothing is saved
+  // until the game itself starts (Word Cards: Start), so just opening it keeps another game's save (owner, 2026-11-29;
+  // D7 still has one slot, so starting it does replace that save). The address shows the play screen; a reload with
+  // nothing saved comes back here.
   if (!ladder && !resumable) {
-    begin(1);
-    location.replace(`#/play/${game.id}`);
-    return () => {};
+    history.replaceState(null, '', `#/play/${game.id}`);
+    return renderPlay(root, game, fresh(1), store, { saveOnceStarted: true });
   }
 
   const bar = createTopBar({ onHome: () => (location.hash = '#/') });

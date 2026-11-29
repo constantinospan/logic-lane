@@ -175,6 +175,19 @@ test('word cards picture side', { tag: '@game:word-cards' }, async ({ page }) =>
   await snap(page, 'word-cards-picture');
 });
 
+test('word cards time up', { tag: '@game:word-cards' }, async ({ page }) => {
+  await page.clock.install();
+  await openWordCards(page, { timer: 30, i: 1, round: 0 });
+  await page.clock.runFor(31_000);
+  await expect(page.locator('.wc-time-up')).toBeVisible();
+  // The bar's slide is a CSS transition on real time, not the fake clock: show it where it ends, empty.
+  await page.locator('.wc-bar-fill').evaluate((el) => {
+    /** @type {HTMLElement} */ (el).style.transition = 'none';
+    /** @type {HTMLElement} */ (el).style.transform = 'scaleX(0)';
+  });
+  await snap(page, 'word-cards-time-up');
+});
+
 test('word cards all done', { tag: '@game:word-cards' }, async ({ page }) => {
   await openWordCards(page, { timer: 0, i: 100000, round: 0 });
   await expect(page.locator('.wc-done')).toBeVisible();

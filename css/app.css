@@ -1325,6 +1325,26 @@ button {
   transform: rotateY(180deg);
 }
 
+/* WebKit (Safari, every iPad browser) ignores backface-visibility here and draws the back face, mirrored, over the
+   word. So the turned-away face is also hidden, switching halfway through the turn, when the card is edge-on. */
+.wc-back,
+.wc-front {
+  transition: visibility 0s 0.25s;
+}
+
+.wc-back,
+.wc-flipped .wc-front {
+  visibility: hidden;
+}
+
+.wc-flipped .wc-back {
+  visibility: visible;
+}
+
+.wc-no-motion .wc-face {
+  transition: none;
+}
+
 .wc-word {
   font-size: clamp(40px, 11vw, 80px);
   font-weight: 800;
@@ -1375,15 +1395,17 @@ button {
   transform-origin: left center;
 }
 
+/* Big and bold so it's noticed, but still quiet: no sound, no animation (owner, 2026-11-29). Level with 🖼️. */
 .wc-time-up {
   display: none;
   position: absolute;
   left: 24px;
-  bottom: 24px;
+  bottom: 18px;
   z-index: 2;
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--ink-soft);
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ink);
 }
 
 .wc-time-is-up .wc-time-up {
@@ -1452,6 +1474,12 @@ button {
 
   .wc-word {
     font-size: clamp(36px, 9vh, 64px);
+  }
+
+  .wc-time-up {
+    left: 16px;
+    bottom: 14px;
+    font-size: 1.7rem;
   }
 }
 

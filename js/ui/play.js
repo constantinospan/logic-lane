@@ -12,10 +12,13 @@ import { stopSpeaking } from '../core/speech.js';
  * @param {import('../core/games.js').Game} game
  * @param {import('../core/storage.js').ResumeRecord} startRecord  A fresh save for this game.
  * @param {import('../core/storage.js').Store} store
+ * @param {{ saveOnceStarted?: boolean }} [options]  saveOnceStarted: save nothing until the game first calls
+ *   saveState, so opening a game without levels keeps another game's save until she really starts (owner, 2026-11-29).
  * @returns {() => void} cleanup
  */
-export function renderPlay(root, game, startRecord, store) {
+export function renderPlay(root, game, startRecord, store, options = {}) {
   let record = { ...startRecord, active: true };
+  let started = !options.saveOnceStarted;
   /** @type {import('../core/games.js').Mounted | null} */
   let mounted = null;
   /** @type {(() => void) | null} */
@@ -23,14 +26,16 @@ export function renderPlay(root, game, startRecord, store) {
 
   const bar = createTopBar({
     onHome: () => {
-      store.save({ ...record, active: false }); // keep it for "Continue", but don't auto-resume on startup
+      if (started) store.save({ ...record, active: false }); // keep it for "Continue", but don't auto-resume on startup
       location.hash = '#/';
     },
   });
   const area = h('main', { className: 'screen play' });
   root.replaceChildren(bar.el, area);
 
-  const save = () => store.save(record);
+  const save = () => {
+    if (started) store.save(record);
+  };
 
   const showPuzzle = () => {
     mounted?.destroy();
@@ -47,6 +52,7 @@ export function renderPlay(root, game, startRecord, store) {
       state: record.state,
       saveState: (state) => {
         if (solvedOnce) return; // record already points at the next puzzle
+        started = true;
         record = { ...record, state };
         save();
       },
