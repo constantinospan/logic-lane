@@ -1,7 +1,7 @@
 // Word Cards in a real browser (D29): start with or without a timer, Next and Previous, turning the card to see the
 // picture, the timer running out gently, resume, the end of the deck, the button layout, and pictures offline.
 // The heavy checks (every word, every picture, every shuffle) are unit tests (D20).
-import { expect, readSave, test } from './fixtures.js';
+import { expect, readSave, startDemo, test } from './fixtures.js';
 import { createDeck, orderFor } from '../../games/word-cards/deck.js';
 import { WORDS } from '../../games/word-cards/words.js';
 import { createRng } from '../../js/core/rng.js';
@@ -55,7 +55,32 @@ test.describe('Word Cards', { tag: '@game:word-cards' }, () => {
     await expect(page.locator('.level')).toBeHidden(); // no levels, so no level indicator
     await expect(page.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'true');
     expect(await lastSpoken(page)).toBe('Pick a timer. Then tap Start.');
-    expect(await readSave(page)).toMatchObject({ gameId: 'word-cards', level: 1, state: null });
+    expect(await readSave(page)).toBeNull(); // nothing is saved until Start
+    await page.locator('.wc-start').click();
+    await expect(page.locator('.wc-word')).toBeVisible();
+    expect(await readSave(page)).toMatchObject({ gameId: 'word-cards', level: 1, state: { timer: 0, i: 0, round: 0 } });
+  });
+
+  test('just opening Word Cards keeps another game\'s save; only Start replaces it (owner, 2026-11-29)', async ({ page }) => {
+    await startDemo(page);
+    await page.getByRole('button', { name: 'Home' }).click();
+    const demoSave = await readSave(page);
+    expect(demoSave).toMatchObject({ gameId: 'demo' });
+    await page.locator('.tile', { hasText: 'Word Cards' }).click();
+    await expect(page.locator('.wc-start')).toBeVisible();
+    await page.getByRole('button', { name: '60 seconds' }).click();
+    await page.reload(); // leaving the page saves nothing either; it comes back to the timer choice
+    await expect(page.locator('.wc-start')).toBeVisible();
+    await expect(page).toHaveURL(/#\/play\/word-cards$/);
+    await page.getByRole('button', { name: 'Home' }).click();
+    expect(await readSave(page)).toEqual(demoSave);
+    await page.goto('./#/game/demo');
+    await expect(page.locator('.choice-continue')).toBeVisible();
+    await page.goto('./');
+    await page.locator('.tile', { hasText: 'Word Cards' }).click();
+    await page.locator('.wc-start').click();
+    await expect(page.locator('.wc-word')).toBeVisible();
+    expect(await readSave(page)).toMatchObject({ gameId: 'word-cards', state: { timer: 0, i: 0, round: 0 } });
   });
 
   test('Start with no timer shows the first word, and 🔊 reads it', async ({ page }) => {
@@ -119,6 +144,13 @@ test.describe('Word Cards', { tag: '@game:word-cards' }, () => {
     await page.clock.runFor(2_000);
     await expect(page.locator('.wc-time-up')).toBeVisible();
     await expect(page.locator('.wc-time-up')).toHaveText('Time!');
+    // Big, bold and dark, so it's noticed (owner, 2026-11-29); still no sound and no animation.
+    const look = await page.locator('.wc-time-up').evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), color: cs.color, animation: cs.animationName };
+    });
+    expect(look.size).toBeGreaterThanOrEqual(32);
+    expect(look).toMatchObject({ weight: 800, color: 'rgb(31, 41, 51)', animation: 'none' });
     await expect(page.locator('.wc-word')).toHaveText(wordAt(0)); // nothing moves on by itself
     await page.clock.runFor(60_000);
     await expect(page.locator('.wc-word')).toHaveText(wordAt(0));
@@ -229,6 +261,26 @@ test.describe('Word Cards', { tag: '@game:word-cards' }, () => {
     expect(prev.y).toBeGreaterThanOrEqual(card.y + card.height);
     expect(prev.x + prev.width + 120).toBeLessThanOrEqual(next.x);
     expect(next.y + next.height).toBeLessThanOrEqual(375);
+  });
+
+  test('a small phone held sideways still fits a big "Time!", clear of the word and 🖼️', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'phone', 'phone only');
+    await page.clock.install();
+    await page.setViewportSize({ width: 667, height: 375 });
+    await open(page, { timer: 30, i: 1, round: 0 });
+    await page.clock.runFor(31_000);
+    await expect(page.locator('.wc-time-up')).toBeVisible();
+    const card = await box(page, '.wc-card');
+    const time = await box(page, '.wc-time-up');
+    const word = await box(page, '.wc-word');
+    const flip = await box(page, '.wc-flip');
+    /** @param {{x: number, y: number, width: number, height: number}} a @param {typeof a} b */
+    const apart = (a, b) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+    expect(apart(time, word)).toBe(true);
+    expect(apart(time, flip)).toBe(true);
+    expect(time.y + time.height).toBeLessThanOrEqual(card.y + card.height);
+    const size = await page.locator('.wc-time-up').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(size).toBeGreaterThanOrEqual(26);
   });
 
   test('the smallest phones keep every timer choice 64 px wide', async ({ page }, testInfo) => {

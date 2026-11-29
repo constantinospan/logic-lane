@@ -45,6 +45,11 @@ Notes for when each is built (starting points, not decisions):
 - **Shape sorter:** ball, tin, box, cone, dice into sphere, cylinder, cuboid, cone, cube; 🔊 says the names. Our own
   SVG drawings.
 
+**Later: each game keeps its own save (owner, 2026-11-29).** Today there's one save slot for the whole app (D7), so
+starting one game replaces another game's save. The owner wants each game to keep its own progress in the same
+browser. That changes D7 ("one resume slot"), so it needs its own idea check and a D7 update. For now, Word Cards only
+replaces the save once Start is tapped, not when its tile is opened.
+
 **Optional, later: more ways to start work on GitHub.** Today a session can open the issue for you (`CLAUDE.md`,
 "Opening issues for the owner"), so you don't type it and nothing is pushed from the Mac. These go further, if wanted:
 
@@ -183,6 +188,8 @@ Notes:
 - Make 10 built (2026-11-28, D30): the fourth game on the ideas list. Idea check: ask twice, then build. The owner
   chose our own 0–10 pad (with the real keyboard on desktop) over the device keypad, answer boxes on the first
   dots-only levels, and make 5 to make 9 at the top (one ten-frame, no totals up to 20).
+- Word Cards follow-ups (2026-11-29, after the AI review of PR #76): a big, bold "Time!", and opening Word Cards no
+  longer replaces another game's save (only Start does). Each game keeping its own save is noted for later (D7).
 - Fixed (2026-11-14): the WebKit "New!" update test failed twice in CI. Reproduced in Linux WebKit (Playwright's
   Docker image): 3 of 150 taps on "New!" did nothing, because WebKit lost the "take over" message. The app now
   sends it again every second until the new version takes over (`js/pwa/update.js`). Proven: 300 of 300 passed after
