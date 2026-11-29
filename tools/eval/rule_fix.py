@@ -227,8 +227,12 @@ def leaks(folder: Path, ids: list[str]) -> list[str]:
              or (p.name == ".github" and p.parent == folder)]
     # The docs name the hidden folder, which is fine; a hidden case's id appears nowhere outside tools/eval/.
     words = re.compile(r"\b(" + "|".join(map(re.escape, ids)) + r")\b") if ids else None
+    # Binary files (pictures) are skipped: their random bytes can spell an id by chance (a snapshot PNG held "b03").
     for p in folder.rglob("*"):
-        if words and p.is_file() and not p.is_symlink() and words.search(p.read_text(encoding="utf-8", errors="replace")):
+        if not words or not p.is_file() or p.is_symlink():
+            continue
+        data = p.read_bytes()
+        if b"\0" not in data and words.search(data.decode("utf-8", errors="replace")):
             found.append(f"{p.relative_to(folder)} mentions a hidden case")
     return found
 

@@ -98,9 +98,10 @@ def test_leaks_finds_hidden_things(tmp_path):
     (tmp_path / ".github").mkdir()
     (tmp_path / "a.md").write_text("see case b03 for details")
     (tmp_path / "b.md").write_text("colour #b03a2e and the cases-hidden folder are fine")
+    (tmp_path / "c.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00 b03 ")  # a picture's bytes can spell an id by chance
     found = rf.leaks(tmp_path, ["b03"])
     assert "tools/eval" in found and ".github" in found and "a.md mentions a hidden case" in found
-    assert not any(f.startswith("b.md") for f in found)
+    assert not any(f.startswith(("b.md", "c.png")) for f in found)
 
 
 def tree(root, files):
