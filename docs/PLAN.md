@@ -192,7 +192,7 @@ Notes:
 - Seesaw built (2026-11-29, D31): game 6 on the ideas list ("Science play"), built before Frog hops because the
   owner asked for it. A design talk first (6 ideas, judged on what a simple simulation can show truthfully), then the
   idea check: one question (can "level" be the answer in levels 1–4? yes), then build with 3 assumptions (⚖️ tile,
-  half and half kinds on 9–20, the hint words). The hint says "This side goes down", not "is heavier": a block far
+  half and half kinds on 9–20, the hint words). The hint says "Left side goes down", not "is heavier": a block far
   out pushes harder without being heavier.
 - Word Cards follow-ups (2026-11-29, after the AI review of PR #76): a big, bold "Time!", and opening Word Cards no
   longer replaces another game's save (only Start does). Each game keeping its own save is noted for later (D7).

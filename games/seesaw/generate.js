@@ -176,8 +176,7 @@ export function generate(lvl, rng) {
     const trick = rules.guess?.tricky ? rng.next() < 0.5 : null;
     for (let tries = 1; tries <= TRIES; tries++) {
       const puzzle = makeGuess(rules, answer, trick, rng);
-      if (puzzle) {
-        check(puzzle, null, lvl);
+      if (puzzle && readsBack(puzzle, null)) {
         return { puzzle, solution: null, tries, fallback: false };
       }
     }
@@ -185,8 +184,7 @@ export function generate(lvl, rng) {
   }
   for (let tries = 1; tries <= TRIES; tries++) {
     const made = rules.bag ? makeBag(rules, rng) : makeLevel(rules, rng);
-    if (made) {
-      check(made.puzzle, made.solution, lvl);
+    if (made && readsBack(made.puzzle, made.solution)) {
       return { ...made, tries, fallback: false };
     }
   }
@@ -195,15 +193,15 @@ export function generate(lvl, rng) {
 }
 
 /**
- * The solver reads the finished puzzle back. Never fails: the tests prove it.
+ * The solver reads the finished puzzle back. A puzzle that doesn't is never shown: the generator tries again (the
+ * tests prove it never happens, but endless play must never break).
  * @param {Puzzle} puzzle
  * @param {number[] | null} solution
- * @param {number} lvl
+ * @returns {boolean}
  */
-function check(puzzle, solution, lvl) {
+export function readsBack(puzzle, solution) {
   const read = solve(puzzle);
-  const bad = puzzle.kind === 'guess'
-    ? read.tip !== puzzle.answer
-    : !read.solvable || read.tip === 'level' || !solution || tipOf(puzzle.pieces, solution) !== 'level';
-  if (bad) throw new Error(`seesaw: a puzzle that doesn't read back (level ${lvl})`);
+  return puzzle.kind === 'guess'
+    ? read.tip === puzzle.answer
+    : read.solvable && read.tip !== 'level' && Boolean(solution) && tipOf(puzzle.pieces, solution ?? []) === 'level';
 }

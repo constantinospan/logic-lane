@@ -13,9 +13,11 @@ import { ANGLE, BW, CX, PEG, THICK, W, beamSvg, frameSvg, layout, pieceAlone, ti
 /** @typedef {import('./model.js').Puzzle} Puzzle */
 /** @typedef {import('./model.js').Tip} Tip */
 
-/** The hints. "Goes down", not "heavier": a block far out pushes harder without being heavier. */
+/** The hints. "Goes down", not "heavier": a block far out pushes harder without being heavier. They name the side,
+ * so they still make sense once the seesaw is level again (and after a reload). */
 export const HINT = {
-  down: 'This side goes down. Try again.',
+  left: 'Left side goes down. Try again.',
+  right: 'Right side goes down. Try again.',
   level: 'It stays level. Try again.',
   drag: 'Drag it up to the seesaw.',
 };
@@ -38,7 +40,7 @@ const SHOW_MS = 1700;
  * @returns {string}
  */
 export function hintFor(tip) {
-  return tip === 'level' ? HINT.level : HINT.down;
+  return HINT[tip];
 }
 
 /**
@@ -276,6 +278,7 @@ export function mountView(el, p, api) {
     const { i, moved, fromTray } = drag;
     const d = moved ? dropAt(e) : null;
     endDrag();
+    if (phase !== 'ready') return; // Go was pressed mid-drag: the seesaw shows what was on it then
     if (d === null) {
       if (fromTray) say(HINT.drag); // a tap: show her what to do
       return;
@@ -287,7 +290,10 @@ export function mountView(el, p, api) {
 
   /** @param {PointerEvent} e */
   const onDown = (e) => {
-    if (phase !== 'ready' || p.kind === 'guess' || drag || e.button > 0) return;
+    if (phase !== 'ready' || p.kind === 'guess' || e.button > 0) return;
+    // One block at a time: a new touch replaces any drag still going (its block goes back where it was). So a drag
+    // whose finger-up got lost never leaves the blocks stuck.
+    endDrag();
     const source = /** @type {Element | null} */ (e.target instanceof Element ? e.target.closest('[data-i]') : null);
     if (!source || !wrap.contains(source)) return;
     const i = Number(/** @type {HTMLElement} */ (source).dataset.i);
@@ -306,6 +312,7 @@ export function mountView(el, p, api) {
     if (phase !== 'ready' || (p.kind === 'guess' && !picked)) return;
     phase = 'moving';
     go.disabled = true;
+    endDrag(); // a block still held by another finger goes back where it was: what's on the seesaw is what tips
     const tip = tipOf(p.pieces, spots);
     wrap.dataset.tip = tip;
     wrap.classList.add('ss-free');

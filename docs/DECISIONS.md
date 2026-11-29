@@ -633,19 +633,24 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   real object weighs something.
 - **Pieces:** a block with 2 dots is 2 squares stuck together and weighs exactly 2 plain ones. Blocks on one peg
   stack. The bag is the same size whatever it weighs. Blocks she can move are blue; fixed ones are orange with a red
-  pin (so not by colour alone). Our own SVG; the guess buttons show a small tipped seesaw and a word.
+  pin (so not by colour alone). On "which way?" nothing moves, so those blocks are plain blue with no pin. Our own
+  SVG; the guess buttons show a small tipped seesaw and a word.
 - **Moving blocks:** drag with pointer events. Let go anywhere over the seesaw and the block snaps to the nearest
   peg (a dashed column shows where); anywhere else puts it back in the tray. A tap without a drag says "Drag it up to
-  the seesaw." On a 360 px phone the pegs are about 48 px apart: the snap means she never has to hit one exactly.
-  Tray blocks and buttons are at least 64 px.
-- **Mistakes:** it does what a real seesaw would, and the hint says what happened: "This side goes down. Try
-  again." with a red arrow over that side, or "It stays level. Try again." Never "is heavier": a block far out
-  pushes harder without being heavier. Then the props come back; her blocks stay, and a tried guess is marked (pale,
+  the seesaw." Pegs are about 30 to 50 px apart on phones (less on short sideways ones): the snap means she never
+  has to hit one exactly. Tray blocks and buttons are at least 64 px. Go pressed while another finger still holds a
+  block puts that block back first, so the seesaw always tips for what's really on it. Dragging is touch and mouse
+  only, not keyboard (the rules don't ask for keyboard play).
+- **Mistakes:** it does what a real seesaw would, and the hint says what happened: "Left side goes down. Try
+  again." (or right), with a red arrow over that side while it's down, or "It stays level. Try again." The hint
+  names the side, so it still makes sense once the props are back. Never "is heavier": a block far out pushes harder
+  without being heavier. (The idea check's default said "This side is heavier"; changed for that reason.) Then the props come back; her blocks stay, and a tried guess is marked (pale,
   dashed edge) but can still be tapped. Blocks, their order and tried guesses are saved for a reload.
 - **Fair puzzles (D12):** "which way?" picks the answer first (each of the three about a third of the time) and
   places blocks until the seesaw really does that. "Make it level" builds a balanced seesaw first (the fixed blocks
   and the generator's own answer), then puts the answer's blocks in the tray with the spares; for bags, the answer's
   blocks come first and the bag gets the weight that balances them. A solver tries every way to place the tray
-  blocks (at most 4 blocks, 7 spots each: 2,401 ways) and must find one; no puzzle starts level. The unit tests check
-  every puzzle with their own copy of the physics.
+  blocks (at most 4 blocks, 7 spots each: 2,401 ways) and must find one; no puzzle starts level. A puzzle that
+  doesn't read back is never shown (the generator tries again, then uses a fixed puzzle). The unit tests check every
+  puzzle with their own copy of the physics.
 - **🔊:** "Which way will it tip?", "Make it level.", "How heavy is the bag?", and the hints. Home tile: "Seesaw" ⚖️.

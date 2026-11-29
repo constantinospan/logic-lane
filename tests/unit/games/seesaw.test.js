@@ -2,7 +2,7 @@
 // here work the physics out on their own; they don't trust the game's model or the generator.
 import { describe, expect, it } from 'vitest';
 import seesaw from '../../../games/seesaw/game.js';
-import { FALLBACK, TRIES, generate } from '../../../games/seesaw/generate.js';
+import { FALLBACK, TRIES, generate, readsBack } from '../../../games/seesaw/generate.js';
 import { ASK, LEVELS, rulesFor } from '../../../games/seesaw/levels.js';
 import { TIPS, describe as words, tipByWeight, tipOf } from '../../../games/seesaw/model.js';
 import { SPOTS, solutions, solve } from '../../../games/seesaw/solve.js';
@@ -152,6 +152,17 @@ describe('seesaw solver', () => {
     }
     expect(TRIES).toBeGreaterThanOrEqual(100);
   });
+
+  it('never shows a puzzle that doesn\'t read back (the generator tries again instead of crashing)', () => {
+    const guess = { kind: /** @type {const} */ ('guess'), pieces: [piece(1, -3), piece(1, 1)], answer: /** @type {const} */ ('left') };
+    expect(readsBack(guess, null)).toBe(true);
+    expect(readsBack({ ...guess, answer: 'right' }, null)).toBe(false);
+    const level = FALLBACK.level;
+    expect(readsBack(level, [-2, 2])).toBe(true);
+    expect(readsBack(level, [-2, 1])).toBe(false); // its answer doesn't balance
+    expect(readsBack(level, null)).toBe(false);
+    expect(readsBack({ ...level, pieces: [piece(1, -2), piece(1, 2)] }, [-2, 2])).toBe(false); // starts level
+  });
 });
 
 describe('seesaw puzzles at every level', () => {
@@ -250,7 +261,7 @@ describe('seesaw puzzles at every level', () => {
         if (rules.guess?.tricky) {
           expect(count.fooled, 'some fool a child who only counts dots').toBeGreaterThan(0);
         } else if (!rules.guess?.sameDistance) {
-          expect(count.fooled, 'one block each side: no tricks').toBeGreaterThan(0); // distance alone decides
+          expect(count.fooled, 'equal blocks on different pegs: counting dots says level, distance tips it').toBeGreaterThan(0);
         } else {
           expect(count.fooled, 'same distance: the dots decide').toBe(0);
         }
@@ -304,9 +315,9 @@ describe('seesaw screen helpers', () => {
   });
 
   it('says which way it went, never "heavier" (far out pushes harder without being heavier)', () => {
-    expect(hintFor('level')).toBe(HINT.level);
-    expect(hintFor('left')).toBe(HINT.down);
-    expect(hintFor('right')).toBe(HINT.down);
+    expect(hintFor('level')).toBe('It stays level. Try again.');
+    expect(hintFor('left')).toBe('Left side goes down. Try again.'); // names the side: no arrow needed to make sense
+    expect(hintFor('right')).toBe('Right side goes down. Try again.');
     for (const text of Object.values(HINT)) expect(text).not.toMatch(/heav/i);
   });
 

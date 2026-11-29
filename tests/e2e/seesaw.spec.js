@@ -191,8 +191,8 @@ test.describe('Seesaw', { tag: '@game:seesaw' }, () => {
     await page.getByRole('button', { name: 'Go!' }).click();
     const side = fixedAt < 0 ? 'left' : 'right';
     await expect(page.locator('.ss')).toHaveAttribute('data-tip', side);
-    await expect(page.locator('.ss-hint')).toHaveText(HINT.down);
-    expect(await lastSpoken(page)).toBe(HINT.down);
+    await expect(page.locator('.ss-hint')).toHaveText(hintFor(side));
+    expect(await lastSpoken(page)).toBe(hintFor(side));
     // The props come back and her block is still where she put it.
     await expect(page.locator('.ss')).not.toHaveClass(/ss-free/);
     await expect(onPlank(page, i)).toHaveCount(1);
@@ -233,6 +233,50 @@ test.describe('Seesaw', { tag: '@game:seesaw' }, () => {
       await expect(page.locator('.celebrate')).toBeVisible({ timeout: 5000 });
     });
 
+  test('Go pressed while another finger still holds a block: the block goes back, and the seesaw shows the truth',
+    async ({ page }) => {
+      const { p, solution } = await open(page, 5);
+      const sol = /** @type {number[]} */ (solution);
+      const i = p.pieces.findIndex((q) => !q.fixed);
+      const box = await inTray(page, i).boundingBox();
+      if (!box) throw new Error('no block');
+      const target = await overPeg(page, p, sol[i]);
+      // Finger 1 picks the block up and holds it over the right peg (pointer events, as a touch screen sends them).
+      await page.evaluate(([x, y, tx, ty]) => {
+        const el = /** @type {Element} */ (document.querySelector('.ss-tray-block'));
+        const opts = { pointerId: 7, isPrimary: true, bubbles: true, cancelable: true, button: 0 };
+        el.dispatchEvent(new PointerEvent('pointerdown', { ...opts, clientX: x, clientY: y }));
+        document.dispatchEvent(new PointerEvent('pointermove', { ...opts, clientX: tx, clientY: ty }));
+      }, [box.x + box.width / 2, box.y + box.height / 2, target.x, target.y]);
+      await expect(page.locator('.ss-ghost')).toHaveCount(1);
+      // Finger 2 taps Go. Then finger 1 lets go over the peg.
+      await page.getByRole('button', { name: 'Go!' }).click();
+      await page.evaluate(([tx, ty]) => document.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7,
+        bubbles: true, clientX: tx, clientY: ty })), [target.x, target.y]);
+      await expect(page.locator('.ss-ghost')).toHaveCount(0);
+      const side = p.pieces[0].at < 0 ? 'left' : 'right';
+      await expect(page.locator('.ss-hint')).toHaveText(hintFor(side)); // it tipped: only the fixed block was on it
+      await expect(inTray(page, i)).toHaveCount(1); // and the block is still in the tray, as the seesaw shows
+      await expect(page.locator('.ss-stage')).toHaveAttribute('aria-label', /Left: (nothing|1 dot on peg \d)\. Right: (nothing|1 dot on peg \d)\./);
+      expect(await readSave(page)).toMatchObject({ state: null });
+    });
+
+  test('a lost "finger up" never leaves blocks stuck: the next touch starts a new drag', async ({ page }) => {
+    const { p, solution } = await open(page, 5);
+    const sol = /** @type {number[]} */ (solution);
+    const i = p.pieces.findIndex((q) => !q.fixed);
+    const box = await inTray(page, i).boundingBox();
+    if (!box) throw new Error('no block');
+    await page.evaluate(([x, y]) => {
+      const el = /** @type {Element} */ (document.querySelector('.ss-tray-block'));
+      el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 5, isPrimary: true, bubbles: true, cancelable: true,
+        button: 0, clientX: x, clientY: y }));
+      // ...and its pointerup never arrives.
+    }, [box.x + box.width / 2, box.y + box.height / 2]);
+    await drag(page, inTray(page, i), await overPeg(page, p, sol[i])); // a new pointer (the mouse) takes over
+    await expect(onPlank(page, i)).toHaveCount(1);
+  });
+
   test('a mystery bag: balance it with blocks and it says what it weighs', async ({ page }) => {
     const { p } = await open(page, 22);
     const bag = p.pieces.find((q) => q.bag);
@@ -266,8 +310,8 @@ test.describe('Seesaw', { tag: '@game:seesaw' }, () => {
     expect(await readSave(page)).toMatchObject({ state: null }); // nothing saved: nothing changed
   });
 
-  const SCREENS = /** @type {[number, number][]} */ ([[360, 560], [375, 553], [360, 640], [390, 740], [740, 360],
-    [1024, 600], [1180, 740], [820, 1180]]);
+  const SCREENS = /** @type {[number, number][]} */ ([[360, 560], [375, 553], [360, 640], [390, 740], [640, 300],
+    [568, 320], [740, 360], [1024, 600], [1180, 740], [820, 1180]]);
   test('fits every screen size with no scrolling: buttons and tray blocks 64 px or more', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phone only: sizes are set by hand');
     for (const [w, h] of SCREENS) {
@@ -299,7 +343,7 @@ test.describe('Seesaw', { tag: '@game:seesaw' }, () => {
         expect(m.right, where).toBeLessThanOrEqual(w);
         expect(m.bottom, where).toBeLessThanOrEqual(h);
         expect(m.smallest, where).toBeGreaterThanOrEqual(64);
-        expect(m.stage, where).toBeGreaterThanOrEqual(150);
+        expect(m.stage, where).toBeGreaterThanOrEqual(h < 400 ? 120 : 150);
       }
     }
   });

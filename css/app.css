@@ -1095,6 +1095,26 @@ button {
   }
 }
 
+/* Very short sideways phones: smaller tray and guess buttons (still 64 px or more), so nothing scrolls. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .ss {
+    --ss-gap: 6px;
+    --ss-controls-h: 72px;
+  }
+
+  .ss-tray-block svg {
+    width: 28px;
+  }
+
+  .ss-guess svg {
+    width: 48px;
+  }
+
+  .ss-guess {
+    font-size: 1rem;
+  }
+}
+
 /* Wide, not very tall screens (sideways phones and tablets, desktop): the frame and the sum on the left, the pad on
    the right. */
 @media (orientation: landscape) and (max-height: 820px) {
@@ -1739,11 +1759,31 @@ button {
   }
 }
 
+/* Very short sideways phones: smaller tray and guess buttons (still 64 px or more), so nothing scrolls. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .ss {
+    --ss-gap: 6px;
+    --ss-controls-h: 72px;
+  }
+
+  .ss-tray-block svg {
+    width: 28px;
+  }
+
+  .ss-guess svg {
+    width: 48px;
+  }
+
+  .ss-guess {
+    font-size: 1rem;
+  }
+}
+
 /* Wide, not very tall screens (sideways phones and tablets, desktop): the seesaw on the left, the tray or the guess
    buttons and Go on the right. */
 @media (orientation: landscape) and (max-height: 820px) {
   .ss {
-    --ss-stage-h: max(170px, min(560px, calc(100dvh - 124px - var(--ss-hint-h) - var(--ss-gap))));
+    --ss-stage-h: max(120px, min(560px, calc(100dvh - 124px - var(--ss-hint-h) - var(--ss-gap))));
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto;
