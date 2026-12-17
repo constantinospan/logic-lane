@@ -22,7 +22,7 @@ const at = (level, s) => generate(level, createRng(`t${s}`, level)).puzzle;
 describe('make-ten ladder', () => {
   it('has 30 levels in the plan order (D30)', () => {
     expect(LEVELS).toHaveLength(30);
-    expect(makeTen.ladder).toEqual({ levels: 30, puzzlesPerLevel: 3, starts: { easy: 1, medium: 11, hard: 21 } });
+    expect(makeTen.ladder).toEqual({ levels: 30, puzzlesPerLevel: 1, starts: { easy: 1, medium: 11, hard: 21 } });
     LEVELS.forEach((r, i) => {
       const level = i + 1;
       const step = Math.floor(i / 6); // 6 levels per step

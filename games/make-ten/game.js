@@ -11,7 +11,7 @@ const makeTen = {
   title: 'Make 10',
   icon: '🔟',
   version: 1,
-  ladder: { levels: 30, puzzlesPerLevel: 3, starts: { easy: 1, medium: 11, hard: 21 } },
+  ladder: { levels: 30, puzzlesPerLevel: 1, starts: { easy: 1, medium: 11, hard: 21 } },
   // Levels with one total say it. On levels with several, the puzzle on screen says its own total straight away.
   instruction: (level) => {
     const { totals } = rulesFor(level);

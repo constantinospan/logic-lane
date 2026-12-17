@@ -6,7 +6,7 @@
 /**
  * @typedef {object} Ladder
  * @property {number} levels  Top level, e.g. 30.
- * @property {number} puzzlesPerLevel  Puzzles to solve before moving up a level.
+ * @property {number} puzzlesPerLevel  Puzzles to solve before moving up a level. Every game uses 1 (D14, 2026-12-17).
  * @property {Record<Difficulty, number>} starts  Starting level for each difficulty.
  */
 

@@ -46,7 +46,7 @@ function lettersOf(row, n) {
 describe('pattern-train ladder', () => {
   it('has 30 levels in the plan order (D28)', () => {
     expect(LEVELS).toHaveLength(30);
-    expect(patternTrain.ladder).toEqual({ levels: 30, puzzlesPerLevel: 3, starts: { easy: 1, medium: 11, hard: 21 } });
+    expect(patternTrain.ladder).toEqual({ levels: 30, puzzlesPerLevel: 1, starts: { easy: 1, medium: 11, hard: 21 } });
     LEVELS.forEach((r, i) => {
       const level = i + 1;
       const kinds = r.change.flat();
