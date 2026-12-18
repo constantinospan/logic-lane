@@ -58,7 +58,7 @@ test('solving celebrates, then shows the next puzzle', async ({ page }) => {
   await expect(page.locator('.celebrate')).toBeVisible();
   await expect(page.locator('.celebrate')).toHaveCount(0, { timeout: 5000 });
   const after = await readSave(page);
-  expect(after.n).toBe(before.n + 1);
+  expect(after).toMatchObject({ level: before.level + 1, n: 0 }); // 1 puzzle per level (D14)
   expect(after.seed).not.toBe(before.seed);
   expect(after.state).toBeNull();
   await expect(page.locator('.demo-choice').first()).toBeVisible();
