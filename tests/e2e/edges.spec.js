@@ -126,11 +126,11 @@ test('if storage fills up mid-game, she keeps playing', async ({ page, context }
     await expect(page.locator('.demo-choice').first()).toBeVisible();
   }
   // Home then Continue must bring back where she is now (from memory), not the older saved puzzle.
-  const progress = await page.locator('.level-dots').textContent();
+  const progress = await page.locator('.level-label').textContent(); // 1 puzzle per level: Level 3 by now
   await page.getByRole('button', { name: 'Home' }).click();
   await page.evaluate(() => (location.hash = '#/game/demo'));
   await page.locator('.choice-continue').click();
-  await expect(page.locator('.level-dots')).toHaveText(progress ?? '');
+  await expect(page.locator('.level-label')).toHaveText(progress ?? '');
 });
 
 test('unknown addresses end up on the home screen', async ({ page }) => {

@@ -33,6 +33,10 @@ describe.each(GAMES.map((g) => [g.id, g]))('game %s', (_id, game) => {
     expect(Number.isInteger(game.version)).toBe(true);
   });
 
+  it('moves up a level after every solved puzzle (D14: 1 puzzle per level)', () => {
+    if (game.ladder) expect(game.ladder.puzzlesPerLevel).toBe(1);
+  });
+
   it('has a valid ladder, or none (D29)', () => {
     expect(() => assertValidGame(game)).not.toThrow();
     if (game.ladder) expect(() => assertValidLadder(game.ladder)).not.toThrow();

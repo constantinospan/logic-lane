@@ -72,7 +72,7 @@ test.describe('Pattern Train', { tag: '@game:pattern-train' }, () => {
     await expect(page.locator('.pt-gap')).toHaveCount(0);
     await expect(page.locator('.pt-filled svg')).toBeVisible();
     await expect(page.locator('.celebrate')).toBeVisible();
-    expect(await readSave(page)).toMatchObject({ level: 1, n: 1, state: null });
+    expect(await readSave(page)).toMatchObject({ level: 2, n: 0, state: null });
   });
 
   test('a wrong choice gets a gentle hint, fades, and survives a reload', async ({ page }) => {
@@ -127,7 +127,7 @@ test.describe('Pattern Train', { tag: '@game:pattern-train' }, () => {
     // Straight on the button, past the "no more taps" style, so the game's own guard is what's tested.
     await choice(page, p.answer).evaluate((b) => /** @type {HTMLButtonElement} */ (b).click());
     await expect(page.locator('.celebrate')).toBeVisible();
-    expect(await readSave(page)).toMatchObject({ level: 1, n: 1 });
+    expect(await readSave(page)).toMatchObject({ level: 2, n: 0 });
   });
 
   test('leaving just after the right tap never solves a puzzle by mistake', async ({ page }) => {

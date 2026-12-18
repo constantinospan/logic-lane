@@ -75,7 +75,7 @@ test.describe('Arrow Path', { tag: '@game:arrow-path' }, () => {
     for (const [k, d] of Object.entries(/** @type {Record<string, Dir>} */ (p.solution))) await setArrow(page, k, d);
     await page.getByRole('button', { name: 'Go' }).click();
     await expect(page.locator('.celebrate')).toBeVisible();
-    expect(await readSave(page)).toMatchObject({ level: 4, n: 1, state: null });
+    expect(await readSave(page)).toMatchObject({ level: 5, n: 0, state: null });
   });
 
   test('board: a wrong walk gets a gentle hint, keeps the arrows, and survives a reload', async ({ page }) => {

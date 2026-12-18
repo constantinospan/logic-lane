@@ -28,7 +28,7 @@ const demo = {
   icon: '🧪',
   version: 1,
   hidden: true,
-  ladder: { levels: 30, puzzlesPerLevel: 3, starts: { easy: 1, medium: 11, hard: 21 } },
+  ladder: { levels: 30, puzzlesPerLevel: 1, starts: { easy: 1, medium: 11, hard: 21 } },
 
   instruction: () => 'Tap the same picture.',
 

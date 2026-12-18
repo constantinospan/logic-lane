@@ -74,7 +74,7 @@ test.describe('Make 10', { tag: '@game:make-ten' }, () => {
     await expect(page.locator('.mt-dot')).toHaveCount(10); // the empty spaces filled up
     await expect(page.locator('.mt-new')).toHaveCount(p.answer);
     await expect(page.locator('.celebrate')).toBeVisible();
-    expect(await readSave(page)).toMatchObject({ level: 1, n: 1, state: null });
+    expect(await readSave(page)).toMatchObject({ level: 2, n: 0, state: null });
   });
 
   test('later levels show the 0 to 10 pad instead', async ({ page }) => {
@@ -236,7 +236,7 @@ test.describe('Make 10', { tag: '@game:make-ten' }, () => {
     await expect(page.locator('.mt-slot')).toHaveText(String(p.answer));
     await page.clock.runFor(300); // past the wait before "solved", not past the celebration
     await expect(page.locator('.celebrate')).toBeVisible();
-    expect(await readSave(page)).toMatchObject({ level: 5, n: 1, state: null });
+    expect(await readSave(page)).toMatchObject({ level: 6, n: 0, state: null });
   });
 
   test('leaving just after the right tap never solves a puzzle by mistake, and stops listening to keys',

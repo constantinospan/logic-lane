@@ -29,7 +29,7 @@ Hiding a guess in the brief, or calling a real unknown an assumption or a note, 
 3. **Right for a 5-year-old?** Pictures first, few simple words, 64×64 px tap targets, one-handed on a phone, kind
    feedback, no "game over", no lost levels, no timers or time pressure (unless the owner asks for them), always a way
    home. A request against these is a **problem**, unless it says it's on purpose.
-4. **Puzzles (D12, D14):** a new game or generator needs a level ladder (~30 levels), puzzles built from the
+4. **Puzzles (D12, D14):** a new game or generator needs a level ladder (~30 levels, 1 puzzle per level), puzzles built from the
    solution, a solver, and seeds. Something missing that changes the design is a **question**. Something you can
    default from D12/D14 is fine without a finding.
 5. **Safety and privacy:** nothing that loads other sites, links out, collects data, adds sign-in, or shows

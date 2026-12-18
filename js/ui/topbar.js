@@ -48,6 +48,8 @@ export function createTopBar({ onHome }) {
       level.hidden = info === null;
       if (!info) return;
       levelLabel.textContent = `Level ${info.level}`;
+      // One puzzle per level (D14): no dots, since one dot shows no progress.
+      dots.hidden = info.perLevel <= 1;
       const done = Math.min(info.n, info.perLevel);
       dots.textContent = '●'.repeat(done) + '○'.repeat(Math.max(0, info.perLevel - done));
       seedText = `${info.level} · ${info.seed}`;

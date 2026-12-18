@@ -22,7 +22,7 @@ const grid = (extra) => ({
 describe('arrow-path ladder', () => {
   it('has 30 levels in three modes, as decided (D22)', () => {
     expect(LEVELS).toHaveLength(30);
-    expect(arrowPath.ladder).toEqual({ levels: 30, puzzlesPerLevel: 3, starts: { easy: 1, medium: 11, hard: 21 } });
+    expect(arrowPath.ladder).toEqual({ levels: 30, puzzlesPerLevel: 1, starts: { easy: 1, medium: 11, hard: 21 } });
     LEVELS.forEach((rules, i) => {
       const level = i + 1;
       expect(rules.mode).toBe(level <= 10 ? 'board' : level <= 20 ? 'moves' : 'debug');

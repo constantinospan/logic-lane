@@ -35,6 +35,8 @@ test('opening a game with nothing saved goes to its picker', async ({ page }) =>
 test('difficulty picks the starting level', async ({ page }) => {
   await startDemo(page, 'medium');
   await expect(page.locator('.level-label')).toHaveText('Level 11');
+  // 1 puzzle per level (D14): no progress dots, one solved puzzle moves her up.
+  await expect(page.locator('.level-dots')).toBeHidden();
 });
 
 test('reopening the app goes back into the same puzzle, with the same progress', async ({ page }) => {

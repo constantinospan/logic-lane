@@ -135,8 +135,11 @@ Big game tiles, tap to play. No profiles, no long-term progress shown.
 ### D14. Difficulty: one ladder per game, chosen before every game
 - Every game starts with a difficulty picker (shared screen, built once): Easy / Medium / Hard.
 - Each game has ONE ladder of levels; Easy/Medium/Hard are starting points on it.
-- Long ladders so she can stay in one game a while. Default: ~30 levels, several random puzzles per level
-  before moving up; e.g. Easy starts at 1, Medium ~11, Hard ~21 (tunable per game).
+- Long ladders so she can stay in one game a while. Default: ~30 levels; e.g. Easy starts at 1, Medium ~11, Hard ~21
+  (tunable per game).
+- **1 puzzle per level** (owner, 2026-12-17): she moves up a level after every solved puzzle, in every game with a
+  ladder, including future ones. It was 3 per level, and the harder puzzles came too slowly to keep it fun. A
+  contract test checks every game. No skip-ahead on a first-try win (the owner chose this option only).
 - Arrow path v1 ships with the full ~30-level ladder (no smaller pilot).
 - Above the top level: endless fresh puzzles at max difficulty.
 

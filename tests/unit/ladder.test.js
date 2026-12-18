@@ -15,6 +15,13 @@ describe('ladder', () => {
     expect(nextPosition(ladder, { level: 1, n: 2 })).toEqual({ level: 2, n: 0 });
   });
 
+  it('moves up after every puzzle with 1 puzzle per level (the games\' setting, D14)', () => {
+    const one = { ...ladder, puzzlesPerLevel: 1 };
+    expect(nextPosition(one, { level: 1, n: 0 })).toEqual({ level: 2, n: 0 });
+    expect(nextPosition(one, { level: 29, n: 0 })).toEqual({ level: 30, n: 0 });
+    expect(nextPosition(one, { level: 30, n: 0 })).toEqual({ level: 30, n: 1 });
+  });
+
   it('keeps giving puzzles at the top level (endless)', () => {
     expect(nextPosition(ladder, { level: 29, n: 2 })).toEqual({ level: 30, n: 0 });
     expect(nextPosition(ladder, { level: 30, n: 2 })).toEqual({ level: 30, n: 3 });
