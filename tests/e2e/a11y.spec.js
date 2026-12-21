@@ -4,6 +4,7 @@ import { expect, hold, startDemo, tapWrongChoice, test } from './fixtures.js';
 import { generate } from '../../games/pattern-train/generate.js';
 import { generate as generateMakeTen } from '../../games/make-ten/generate.js';
 import { generate as generateSeesaw } from '../../games/seesaw/generate.js';
+import { generate as generateFrogHops } from '../../games/frog-hops/generate.js';
 import { createRng } from '../../js/core/rng.js';
 
 /**
@@ -112,6 +113,25 @@ for (const level of [1, 5, 17, 21]) {
     await page.getByRole('button', { name: 'Go!' }).click(); // a wrong guess, or Go before it's level
     await expect(page.locator('.ss-hint')).not.toHaveText('');
     await expect(page.locator('.ss')).not.toHaveClass(/ss-free/);
+    expect(await violations(page)).toEqual([]);
+  });
+}
+
+for (const level of [1, 17, 30]) {
+  test(`Frog Hops level ${level} has no accessibility problems`, { tag: '@game:frog-hops' }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    await page.evaluate((lvl) => {
+      const save = { gameId: 'frog-hops', gameVersion: 1, level: lvl, n: 0, seed: 'a11y00', state: null,
+        active: true, savedAt: Date.now() };
+      localStorage.setItem('logic-lane:resume', JSON.stringify(save));
+    }, level);
+    await page.goto('./#/play/frog-hops');
+    await expect(page.locator('.fh')).toBeVisible();
+    const p = generateFrogHops(level, createRng('a11y00', level)).puzzle;
+    await page.locator(`.fh-key[data-n="${p.answer === 1 ? 2 : 1}"]`).click(); // a wrong one
+    await expect(page.locator('.fh-hint')).not.toHaveText(''); // the hint and a tried key are on screen
+    await expect(page.locator('.fh-tried')).toHaveCount(1);
     expect(await violations(page)).toEqual([]);
   });
 }

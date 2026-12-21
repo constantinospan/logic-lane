@@ -8,6 +8,7 @@ import { expect, hold, readSave, startDemo, tapRightChoice, test } from './fixtu
 import { generate } from '../../games/pattern-train/generate.js';
 import { generate as generateMakeTen } from '../../games/make-ten/generate.js';
 import { generate as generateSeesaw } from '../../games/seesaw/generate.js';
+import { generate as generateFrogHops } from '../../games/frog-hops/generate.js';
 import { createRng } from '../../js/core/rng.js';
 import wordCards from '../../games/word-cards/game.js';
 
@@ -171,6 +172,27 @@ test('seesaw after a mistake', { tag: '@game:seesaw' }, async ({ page }) => {
   await expect(page.locator('.ss-hint')).not.toHaveText('');
   await expect(page.locator('.ss')).not.toHaveClass(/ss-free/); // the props are back
   await snap(page, 'seesaw-mistake');
+});
+
+// Frog Hops: small hops, a missing start, a big jump, numbers up to 20 (D32), and one after a mistake.
+const FROG_HOPS = { id: 'frog-hops', version: 1, ready: '.fh' };
+for (const [name, level] of /** @type {[string, number][]} */ ([['hops', 1], ['hops-start', 8], ['jump', 15],
+  ['twenty', 28]])) {
+  test(`frog hops ${name}`, { tag: '@game:frog-hops' }, async ({ page }) => {
+    await openPuzzle(page, level, FROG_HOPS);
+    await snap(page, `frog-hops-${name}`);
+  });
+}
+
+test('frog hops after a mistake', { tag: '@game:frog-hops' }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no wiggle mid-picture
+  await openPuzzle(page, 5, FROG_HOPS);
+  const p = generateFrogHops(5, createRng('visual', 5)).puzzle;
+  await page.locator(`.fh-key[data-n="${p.answer === 1 ? 2 : 1}"]`).click(); // a wrong one
+  await expect(page.locator('.fh-tried')).toHaveCount(1);
+  await expect(page.locator('.fh-hint')).not.toHaveText('');
+  await expect(page.locator('.fh-slot')).toHaveText('?'); // the wrong number has cleared
+  await snap(page, 'frog-hops-mistake');
 });
 
 // Word Cards (D29): the timer choice, a card, its picture side, the end of the deck, and Continue / New game.

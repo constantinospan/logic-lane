@@ -26,10 +26,10 @@ By priority. Each game gets its own idea check (D21) when it's built. Order of t
 |---|------|----------|---------|
 | 1 | Arrow Path ✅ | Place arrows to guide the robot to the gem | Done |
 | 2 | Pattern Train ✅ | Spot the pattern and add the next shape, or fill a gap in the middle | Done (D28) |
-| 3 | **Word Cards** (was "Word guessing", being built, D29) | One player describes the word on the card, the others guess. 571 words, ages 5 to 9 | Must have |
-| 4 | **Make 10** (being built, D30) | Fill the ten-frame: find the number that makes 10 | Should have |
-| 5 | Frog hops | A frog hops along a number line; find the missing start, hop or landing | Should have |
-| 6 | **Seesaw** (Science play, being built, D31) | Guess which way the seesaw tips, then make it level and weigh mystery bags | Should have |
+| 3 | Word Cards ✅ (was "Word guessing") | One player describes the word on the card, the others guess. 571 words, ages 5 to 9 | Done (D29) |
+| 4 | Make 10 ✅ | Fill the ten-frame: find the number that makes 10 | Done (D30) |
+| 5 | Frog Hops ✅ | A frog hops along a number line; find the missing start, hop or landing | Done (D32) |
+| 6 | Seesaw ✅ (Science play) | Guess which way the seesaw tips, then make it level and weigh mystery bags | Done (D31) |
 | 7 | Shape sorter | Put everyday objects into the right 3D shape bin | Nice to have |
 | 8 | What's it made of? | Match objects to wood, metal, glass or plastic | Parked |
 | 9 | Feelings faces | Guess how a character feels from a picture (our own characters) | Parked |
@@ -38,7 +38,7 @@ Notes for when each is built (starting points, not decisions):
 - **Pattern train:** built as D28 (2026-11-28).
 - **Word Cards** (was "Word guessing"): built as D29 (2026-11-28).
 - **Make 10:** built as D30 (2026-11-28).
-- **Frog hops:** start, hop or landing can be the missing piece (`7 - _ = 5`). Up to 20 at higher levels.
+- **Frog hops:** built as D32 (2026-12-21).
 - **Science play:** built as Seesaw, D31 (2026-11-29), after a design talk. Other experiments can come later as
   their own games, each with its own idea check: shadows (a lamp, true geometry) and water and pipes (water can't
   rise above its tank) were the next best. Sink or float, ramps and magnets were left out because a simple version
@@ -196,6 +196,11 @@ Notes:
   out pushes harder without being heavier.
 - Word Cards follow-ups (2026-11-29, after the AI review of PR #76): a big, bold "Time!", and opening Word Cards no
   longer replaces another game's save (only Start does). Each game keeping its own save is noted for later (D7).
+- Frog Hops built (2026-12-21, D32): game 5 on the ideas list. Idea check: ask, then build. The owner chose our own
+  0–20 pad on every device (with the real keyboard on desktop) and small hops of 1 before one big jump. 3 assumptions:
+  both directions (forward adds, back takes away), landing then hop then start in each band, and the sum always shown
+  under the line. 21 keys of 64 px don't fit the smallest screens: upright phones need about 630 px of height, and
+  sideways phones about 330 px (360×560 and 640×300 scroll).
 - Fixed (2026-11-14): the WebKit "New!" update test failed twice in CI. Reproduced in Linux WebKit (Playwright's
   Docker image): 3 of 150 taps on "New!" did nothing, because WebKit lost the "take over" message. The app now
   sends it again every second until the new version takes over (`js/pwa/update.js`). Proven: 300 of 300 passed after
