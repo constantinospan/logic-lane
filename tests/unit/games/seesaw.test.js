@@ -42,7 +42,7 @@ const sorted = (list) => list.slice().sort((a, b) => a - b);
 describe('seesaw ladder', () => {
   it('has 30 levels in the order D31 gives', () => {
     expect(LEVELS).toHaveLength(30);
-    expect(seesaw.ladder).toEqual({ levels: 30, puzzlesPerLevel: 3, starts: { easy: 1, medium: 11, hard: 21 } });
+    expect(seesaw.ladder).toEqual({ levels: 30, puzzlesPerLevel: 1, starts: { easy: 1, medium: 11, hard: 21 } });
     LEVELS.forEach((r, i) => {
       const level = i + 1;
       if (level <= 4) expect(r.kinds).toEqual(['guess']);

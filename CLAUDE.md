@@ -68,7 +68,8 @@ automatic fix runs, claude.ai/code sessions and local sessions.
 - **Kind feedback:** celebrate success. A mistake gets a gentle hint and an easy retry, never a "game over",
   a harsh sound or a lost level. No timers or time pressure unless the owner asks for them.
 - **No dead ends:** there is always a visible way back to the home screen.
-- **Difficulty (D14):** one ladder of about 30 levels per game, several random puzzles per level, then endless puzzles at
+- **Difficulty (D14):** one ladder of about 30 levels per game, **1 puzzle per level** (she moves up after every solved puzzle;
+  owner, 2026-12-17: 3 per level was too slow), then endless puzzles at
   max difficulty. Easy, Medium and Hard are starting points on the ladder (about 1, 11, 21). The picker is the
   shared screen.
 - **Generated puzzles (D12):** layouts are random but the difficulty for each level is defined by rules. Use the

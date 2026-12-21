@@ -23,7 +23,7 @@ const seesaw = {
   title: 'Seesaw',
   icon: '⚖️',
   version: 1,
-  ladder: { levels: 30, puzzlesPerLevel: 3, starts: { easy: 1, medium: 11, hard: 21 } },
+  ladder: { levels: 30, puzzlesPerLevel: 1, starts: { easy: 1, medium: 11, hard: 21 } },
   instruction,
   createPuzzle: (level, rng) => generate(level, rng).puzzle,
   mount: (el, puzzle, api) => mountView(el, puzzle, api),

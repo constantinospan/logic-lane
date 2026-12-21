@@ -118,7 +118,7 @@ test.describe('Seesaw', { tag: '@game:seesaw' }, () => {
     await expect(page.locator('.ss')).toHaveAttribute('data-tip', String(p.answer));
     await expect(page.locator('.ss-hint')).toHaveText('Yes!');
     await expect(page.locator('.celebrate')).toBeVisible();
-    expect(await readSave(page)).toMatchObject({ level: 1, n: 1, state: null });
+    expect(await readSave(page)).toMatchObject({ level: 2, n: 0, state: null });
   });
 
   test('a wrong guess shows what really happens, a gentle hint, and survives a reload', async ({ page }) => {
