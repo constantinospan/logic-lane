@@ -130,7 +130,8 @@ Big game tiles, tap to play. No profiles, no long-term progress shown.
    for 5–9 year olds (was 5–7, owner 2026-11-28), a pool of 500+ words. Design: D29.
 4. **Seesaw** ("Science play" on the ideas list): weight and distance on a seesaw. Built before Frog hops because
    the owner asked for it (2026-11-29). Design: D31.
-5. The rest, by priority: the "Game ideas" list in `PLAN.md`.
+5. **Frog Hops** ("Frog hops" on the ideas list): find the missing start, hop or landing on a number line. Design: D32.
+6. The rest, by priority: the "Game ideas" list in `PLAN.md`.
 
 ### D14. Difficulty: one ladder per game, chosen before every game
 - Every game starts with a difficulty picker (shared screen, built once): Easy / Medium / Hard.
@@ -657,3 +658,47 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   doesn't read back is never shown (the generator tries again, then uses a fixed puzzle). The unit tests check every
   puzzle with their own copy of the physics.
 - **🔊:** "Which way will it tip?", "Make it level.", "How heavy is the bag?", and the hints. Home tile: "Seesaw" ⚖️.
+
+### D32. Frog Hops design (owner, 2026-12-21, idea check: build after the owner's answers)
+- **The game:** a frog 🐸 sits on a number line, with dashed arcs for its hops, and the sum under the line with a `?`:
+  `start + hop = landing` when it hops forward, `start − hop = landing` when it hops back. She finds the missing
+  start, hop or landing. A right answer fills the `?` in the sum and on the line, the arcs turn solid, and the frog
+  hops along them to the landing, then the shell celebrates. Home tile: "Frog Hops" 🐸. Our own HTML and SVG; the
+  frog is the system emoji.
+- **How she answers (owner, 2026-12-21, answer 1a):** our own big on-screen pad, 0 to 20, on every device, with keys
+  of at least 64 px. A tap answers straight away. On desktop the real keyboard works too, as in Make 10 (D30): digits
+  show in the `?` box (`2` then `0` is 20; a digit that would go past 20 starts again), Enter answers, Backspace
+  clears.
+- **Hops (owner, 2026-12-21, answer 2c):** small hops of 1 on the first levels, one arc each, so she counts them. Later
+  levels show one big jump arc with its size on it (`+4`, `−4`, or `?` when the hop is missing).
+- **The line:** a tick for every number, a longer one every 5. Only the numbers she's given are written on it; the
+  missing one is a `?` box, so the line never gives the answer away, but she can count along it. The screen-reader
+  label says only "Number line from 0 to 10. The frog hops forward." (or back, or 20).
+- **Ladder (30 levels, 1 puzzle each, Easy 1 / Medium 11 / Hard 21):** three bands of 10 levels. Small hops of 1 with
+  numbers up to 10 (1–10, hops of 1 to 5), then one big jump up to 10 (11–20, jumps of 2 to 9), then one big jump up
+  to 20 (21–30, jumps of 3 to 12, with the start or the landing 11 or more). In each band the missing landing comes
+  first (4 levels: forward with small jumps, forward, back, both), then the hop (3: forward, back, both), then the
+  start (3: forward, back, both). The table is `LEVELS` in `games/frog-hops/levels.js`. Above 30: level 30's rules,
+  endless.
+- **Fair puzzles (D12):** the answer is picked first (every answer the level can give is equally likely), then a sum
+  around it inside the level's rules. A solver reads the puzzle from the screen alone: it tries every number on the
+  pad in the `?` and must find exactly one that makes the sum true with both ends on the line, and the arcs drawn
+  must match the sum. The unit tests check it again with their own brute force over 300 seeds per level.
+- **Mistakes:** the wrong number shows softly in the `?` box, wiggles, then clears. That key turns pale grey with a
+  dashed edge but can still be tapped, as in Make 10. The hint: "Try again. Count the hops." with small hops,
+  "Try again. Count along the line." with a big jump. Wrong answers are saved, so a reload keeps the hint and the grey
+  keys.
+- **🔊:** "Where does the frog land?", "How many hops?" (small hops) or "How far does the frog jump?" (big jump),
+  "Where did the frog start?", and the hints.
+- **Fits the screen:** upright, the pad is 1 to 20 in rows of 5 with 0 under the middle (narrow phones), or 0 to 20 in
+  3 rows of 7 (tablets, desktop), under the line and the sum. Sideways phones (landscape, under 520 px tall) put the
+  line and the sum on the left and the 3 rows of 7 on the right, and show a closer look at the line around the
+  frog's hop (at least 4 numbers wide), so small hops don't squash together. The line shrinks to fit the height; the
+  keys never go under 64 px. Tested at 13 sizes from 360×640 and 640×360 to tablets and desktop. 21 keys of 64 px
+  can't fit the smallest screens: upright phones under about 630 px of height (e.g. 360×560) and sideways ones under
+  about 340 px (640×300) scroll up and down.
+- **Assumptions from the idea check (2026-12-21), built as stated:**
+  1. Both directions: the frog hops forward (adding) and back (taking away).
+  2. Ladder order: small hops up to 10 first, then one big jump up to 10, then up to 20. Within each band the missing
+     landing comes first, then the hop, then the start.
+  3. The number line is always shown, with the sum (like `7 − ? = 5`) under it.

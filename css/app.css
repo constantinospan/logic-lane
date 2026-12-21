@@ -1815,3 +1815,399 @@ button {
     align-self: start;
   }
 }
+
+/* ---------- Frog Hops (D32) ---------- */
+
+/* The keys are tapped, so they never go under 64 px; the number line takes what's left. 124 px is the top bar and the
+   screen's own padding. The pad is 0 to 20 in rows of 7 (3 rows), or on narrow upright phones 1 to 20 in rows of 5
+   with 0 under them (5 rows). */
+.fh {
+  --fh-side: var(--gap); /* space between the game and the screen's edge */
+  --fh-w: min(100vw - 2 * var(--fh-side), 860px);
+  --fh-gap: var(--gap); /* between the hint, the board and the pad */
+  --fh-key-gap: 8px;
+  --fh-hint-h: 76px; /* two lines of hint */
+  --fh-sum-h: 63px;
+  --fh-cols: 7;
+  --fh-rows: 3;
+  /* The line gets what's left after the pad at its smallest keys, between 76 and 150 px. */
+  --fh-line-h: max(76px, min(150px, calc(100dvh - 124px - var(--fh-hint-h) - var(--fh-sum-h) - 3 * var(--fh-gap)
+    - var(--fh-rows) * 64px - (var(--fh-rows) - 1) * var(--fh-key-gap))));
+  --key: max(64px, min(84px,
+    calc((var(--fh-w) - (var(--fh-cols) - 1) * var(--fh-key-gap)) / var(--fh-cols)),
+    calc((100dvh - 124px - var(--fh-hint-h) - var(--fh-line-h) - var(--fh-sum-h) - 3 * var(--fh-gap)
+      - (var(--fh-rows) - 1) * var(--fh-key-gap)) / var(--fh-rows))));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fh-gap);
+}
+
+/* Narrow upright phones: a 5-wide pad, and the game nearer the screen's edges. */
+@media (max-width: 519px) {
+  .fh {
+    --fh-cols: 5;
+    --fh-rows: 5;
+  }
+
+  .fh-key[data-n='0'] {
+    grid-row: 5;
+    grid-column: 3;
+  }
+}
+
+@media (max-width: 389px) {
+  .fh {
+    --fh-side: 4px;
+    align-self: stretch;
+    width: auto;
+    margin-inline: calc(var(--fh-side) - var(--gap));
+  }
+}
+
+/* What went wrong, in big simple words. Empty until a mistake; its height is kept so nothing jumps. */
+.fh-hint {
+  margin: 0;
+  min-height: var(--fh-hint-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.fh-board {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fh-gap);
+}
+
+/* The number line. Things on it sit at `--x` percent along the track. */
+.fh-line {
+  --fh-label-h: 34px;
+  --fh-label-room: 32px; /* above the arcs: the big jump's "+4" */
+  width: min(100%, 760px);
+  height: var(--fh-line-h);
+  padding: 0 22px;
+}
+
+.fh-track {
+  position: relative;
+  height: 100%;
+}
+
+/* The closer look at the line is only for narrow sideways screens (below). */
+.fh-zoom {
+  display: none;
+}
+
+.fh-axis {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  bottom: var(--fh-label-h);
+  height: 4px;
+  margin-bottom: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.fh-tick,
+.fh-label,
+.fh-hop-label,
+.fh-frog {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  transform: translateX(-50%);
+}
+
+.fh-tick {
+  bottom: calc(var(--fh-label-h) - 7px);
+  width: 3px;
+  height: 14px;
+  background: var(--ink);
+}
+
+/* A longer tick every 5, to help counting. */
+.fh-tick-5 {
+  bottom: calc(var(--fh-label-h) - 11px);
+  height: 22px;
+}
+
+.fh-arcs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--fh-label-room);
+  bottom: var(--fh-label-h);
+  width: 100%;
+  height: calc(100% - var(--fh-label-room) - var(--fh-label-h));
+  overflow: visible;
+}
+
+.fh-hops .fh-arcs {
+  top: auto;
+  height: min(44px, 100% - var(--fh-label-h));
+}
+
+.fh-arcs path {
+  fill: none;
+  stroke: #0072b2; /* Okabe–Ito blue */
+  stroke-width: 4;
+  stroke-dasharray: 10 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.fh-done .fh-arcs path {
+  stroke-dasharray: none;
+}
+
+.fh-label,
+.fh-hop-label {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.fh-label {
+  bottom: 0;
+  min-width: 1.4em;
+  padding: 3px 4px;
+  text-align: center;
+}
+
+.fh-hop-label {
+  top: 0;
+  padding: 3px 6px;
+  color: #005a8c;
+}
+
+/* The missing number on the line: dashed and yellow, like the slot in the sum. */
+.fh-unknown {
+  border: 3px dashed var(--ink);
+  border-radius: 10px;
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.fh-found {
+  border-radius: 10px;
+  background: #b8e8c8;
+  color: var(--ink);
+}
+
+/* The frog sits on the line at its start, and hops along the arcs when she's right. */
+.fh-frog {
+  bottom: calc(var(--fh-label-h) - 4px);
+  font-size: 2.6rem;
+  line-height: 1;
+  transition: left var(--fh-hop-ms, 0ms) linear;
+}
+
+.fh-frog-face {
+  display: block;
+}
+
+.fh-frog-face.fh-jumping {
+  animation: fh-hop var(--fh-hop-ms, 400ms) ease-in-out;
+}
+
+.fh-jump .fh-frog-face.fh-jumping {
+  animation-name: fh-jump;
+}
+
+@keyframes fh-hop {
+  50% {
+    transform: translateY(-28px);
+  }
+}
+
+@keyframes fh-jump {
+  50% {
+    transform: translateY(-60px);
+  }
+}
+
+.fh-sum {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Where the answer goes. */
+.fh-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.1em;
+  border: 4px dashed var(--ink);
+  border-radius: 14px;
+  background: var(--sun);
+}
+
+.fh-slot.fh-typing {
+  border-style: solid;
+}
+
+/* A wrong number: shown softly for a moment, then it clears. */
+.fh-slot.fh-wrong {
+  color: var(--ink-soft);
+  border-style: solid;
+  background: var(--surface);
+}
+
+.fh-slot.fh-right {
+  border-style: solid;
+  background: #b8e8c8;
+  animation: pop 0.4s ease-out;
+}
+
+.fh-pad {
+  display: grid;
+  grid-template-columns: repeat(var(--fh-cols), var(--key));
+  gap: var(--fh-key-gap);
+}
+
+.fh-key {
+  width: var(--key);
+  height: var(--key);
+  padding: 0;
+  font-size: calc(var(--key) * 0.42);
+}
+
+/* A number she already tried: a pale grey key, still there and still tappable. Only the fill changes, so the number
+   stays sharp. The dashed edge marks it without relying on colour. */
+.fh-tried {
+  background: #e4e7eb;
+  box-shadow: none;
+  outline: 3px dashed var(--ink-soft);
+  outline-offset: -6px;
+}
+
+.fh-picked {
+  outline: 4px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.fh-done .fh-key {
+  pointer-events: none;
+}
+
+/* Short screens (small phones in a browser): one line of hint, a lower line, less space between things. */
+@media (max-height: 760px) {
+  .fh {
+    --fh-gap: 8px;
+    --fh-hint-h: 26px;
+    --fh-sum-h: 48px;
+  }
+
+  .fh-hint {
+    font-size: 1.1rem;
+  }
+
+  .fh-sum {
+    font-size: 2rem;
+  }
+}
+
+@media (max-height: 660px) {
+  .fh {
+    --fh-gap: 6px;
+    --fh-sum-h: 40px;
+  }
+
+  .fh-sum {
+    font-size: 1.6rem;
+  }
+
+  .fh-line {
+    --fh-label-h: 30px;
+    --fh-label-room: 28px;
+  }
+
+  .fh-label,
+  .fh-hop-label {
+    font-size: 1.15rem;
+  }
+
+  .fh-frog {
+    font-size: 2rem;
+  }
+}
+
+/* Sideways phones: the line and the sum on the left, the pad (3 rows of 7) on the right. */
+@media (orientation: landscape) and (max-height: 519px) {
+  .fh {
+    --fh-side: 4px;
+    --fh-hint-h: 44px;
+    --fh-sum-h: 40px;
+    --fh-cols: 7;
+    /* Never so wide that the line gets less than about half the screen. */
+    --key: max(64px, min(84px, calc((100dvh - 124px - 2 * var(--fh-key-gap)) / 3),
+      calc((50vw - 2 * var(--fh-side) - 12px - 6 * var(--fh-key-gap)) / 7)));
+    --fh-line-h: max(96px, min(150px, calc(100dvh - 124px - var(--fh-hint-h) - var(--fh-sum-h) - 2 * var(--fh-gap))));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: var(--fh-gap);
+    align-self: stretch;
+    width: auto;
+    margin-inline: calc(var(--fh-side) - var(--gap));
+  }
+
+  .fh-hint {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  .fh-board {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .fh-pad {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .fh-line {
+    padding: 0 16px;
+  }
+
+  .fh-whole {
+    display: none;
+  }
+
+  .fh-zoom {
+    display: block;
+  }
+
+  .fh-sum {
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fh-slot.fh-right,
+  .fh-frog-face.fh-jumping {
+    animation: none;
+  }
+
+  .fh-frog {
+    transition: none;
+  }
+}
