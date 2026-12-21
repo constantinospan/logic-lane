@@ -47,16 +47,16 @@ export function restoreWrong(p, saved) {
 
 /**
  * The part of the line a narrow sideways screen shows: the start and the landing with 1 to spare each side (inside 0 to
- * the top), and at least 4 apart, so small hops never squash together. Wider screens show the whole line.
+ * the top), and at least 3 apart, so small hops never squash together. Wider screens show the whole line.
  * @param {Pick<Puzzle, 'top' | 'start' | 'landing'>} p
  * @returns {[number, number]}
  */
 export function zoomOf(p) {
   let lo = Math.max(0, Math.min(p.start, p.landing) - 1);
   let hi = Math.min(p.top, Math.max(p.start, p.landing) + 1);
-  while (hi - lo < 4) {
+  while (hi - lo < 3) {
     if (lo > 0) lo--;
-    if (hi - lo < 4 && hi < p.top) hi++;
+    if (hi - lo < 3 && hi < p.top) hi++;
   }
   return [lo, hi];
 }

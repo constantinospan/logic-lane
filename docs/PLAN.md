@@ -200,7 +200,7 @@ Notes:
   0–20 pad on every device (with the real keyboard on desktop) and small hops of 1 before one big jump. 3 assumptions:
   both directions (forward adds, back takes away), landing then hop then start in each band, and the sum always shown
   under the line. 21 keys of 64 px don't fit the smallest screens: upright phones need about 630 px of height, and
-  sideways phones 360 px (640×300 and 360×560 scroll).
+  sideways phones about 330 px (360×560 and 640×300 scroll).
 - Fixed (2026-11-14): the WebKit "New!" update test failed twice in CI. Reproduced in Linux WebKit (Playwright's
   Docker image): 3 of 150 taps on "New!" did nothing, because WebKit lost the "take over" message. The app now
   sends it again every second until the new version takes over (`js/pwa/update.js`). Proven: 300 of 300 passed after

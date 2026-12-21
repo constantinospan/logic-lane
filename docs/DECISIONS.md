@@ -693,10 +693,11 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
 - **Fits the screen:** upright, the pad is 1 to 20 in rows of 5 with 0 under the middle (narrow phones), or 0 to 20 in
   3 rows of 7 (tablets, desktop), under the line and the sum. Sideways phones (landscape, under 520 px tall) put the
   line and the sum on the left and the 3 rows of 7 on the right, and show a closer look at the line around the
-  frog's hop (at least 4 numbers wide), so small hops don't squash together. The line shrinks to fit the height; the
+  frog's hop (at least 3 numbers wide), so small hops don't squash together. On the narrowest (640 px) the left
+  column is about 128 px, so the sum and the labels get smaller there. The line shrinks to fit the height; the
   keys never go under 64 px. Tested at 13 sizes from 360×640 and 640×360 to tablets and desktop. 21 keys of 64 px
   can't fit the smallest screens: upright phones under about 630 px of height (e.g. 360×560) and sideways ones under
-  about 340 px (640×300) scroll up and down.
+  about 330 px (e.g. 640×300) scroll up and down.
 - **Assumptions from the idea check (2026-12-21), built as stated:**
   1. Both directions: the frog hops forward (adding) and back (taking away).
   2. Ladder order: small hops up to 10 first, then one big jump up to 10, then up to 20. Within each band the missing

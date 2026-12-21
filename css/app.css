@@ -1977,9 +1977,9 @@ button {
 
 .fh-label {
   bottom: 0;
-  min-width: 1.4em;
-  padding: 3px 4px;
+  padding: 3px 2px;
   text-align: center;
+  white-space: nowrap;
 }
 
 .fh-hop-label {
@@ -2146,21 +2146,23 @@ button {
   }
 }
 
-/* Sideways phones: the line and the sum on the left, the pad (3 rows of 7) on the right. */
+/* Sideways phones: the line and the sum on the left, the pad (3 rows of 7) on the right. The left column is what the
+   pad leaves (about 100vw - 512 px, only 128 px on a 640 px phone), so the hint has room for 3 short lines and the
+   sum's size follows the column's width. */
 @media (orientation: landscape) and (max-height: 519px) {
   .fh {
     --fh-side: 4px;
-    --fh-hint-h: 44px;
+    --fh-hint-h: 60px;
     --fh-sum-h: 40px;
     --fh-cols: 7;
     /* Never so wide that the line gets less than about half the screen. */
     --key: max(64px, min(84px, calc((100dvh - 124px - 2 * var(--fh-key-gap)) / 3),
       calc((50vw - 2 * var(--fh-side) - 12px - 6 * var(--fh-key-gap)) / 7)));
-    --fh-line-h: max(96px, min(150px, calc(100dvh - 124px - var(--fh-hint-h) - var(--fh-sum-h) - 2 * var(--fh-gap))));
+    --fh-line-h: max(76px, min(150px, calc(100dvh - 124px - var(--fh-hint-h) - var(--fh-sum-h) - 2 * var(--fh-gap))));
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: 12px;
+    column-gap: 8px;
     row-gap: var(--fh-gap);
     align-self: stretch;
     width: auto;
@@ -2170,7 +2172,7 @@ button {
   .fh-hint {
     grid-column: 1;
     grid-row: 1;
-    font-size: 1rem;
+    font-size: 0.95rem;
     line-height: 1.2;
   }
 
@@ -2185,7 +2187,12 @@ button {
   }
 
   .fh-line {
-    padding: 0 16px;
+    padding: 0 12px;
+  }
+
+  .fh-label,
+  .fh-hop-label {
+    font-size: 1rem;
   }
 
   .fh-whole {
@@ -2197,7 +2204,7 @@ button {
   }
 
   .fh-sum {
-    font-size: 1.6rem;
+    font-size: max(1rem, min(1.6rem, calc((100vw - 512px) / 7.5)));
   }
 }
 

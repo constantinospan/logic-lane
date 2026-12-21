@@ -200,26 +200,52 @@ test.describe('Frog Hops', { tag: '@game:frog-hops' }, () => {
   // Real screens, browser bars included: phones upright and sideways, iPad both ways, desktop.
   const SCREENS = /** @type {[number, number][]} */ ([[360, 640], [390, 740], [390, 844], [412, 915], [640, 360],
     [667, 375], [740, 360], [844, 390], [915, 412], [1024, 600], [1180, 740], [820, 1180], [768, 1024]]);
-  test('fits every screen size with no scrolling: keys 64 px or more, and the whole line on screen',
-    async ({ page }, info) => {
+
+  /**
+   * For a level, the seed (of a few hundred) whose sum is widest on screen, e.g. `? + 12 = 20`.
+   * @param {number} level
+   */
+  const widestSeed = (level) => {
+    let best = { seed: 'fit0', width: -1 };
+    for (let i = 0; i < 300; i++) {
+      const seed = `fit${i}`;
+      const p = generate(level, createRng(seed, level)).puzzle;
+      const width = String(p.start).length + String(p.hop).length + String(p.landing).length
+        - String(p.answer).length;
+      if (width > best.width) best = { seed, width };
+    }
+    return best.seed;
+  };
+
+  for (const mistake of [false, true]) {
+    test(`fits every screen size with no scrolling${mistake ? ', with a hint on screen' : ''}: keys 64 px or more,`
+      + ' the sum and the line on screen, labels apart', async ({ page }, info) => {
       test.skip(info.project.name !== 'phone', 'phone only: sizes are set by hand');
       for (const [w, h] of SCREENS) {
         await page.setViewportSize({ width: w, height: h });
-        for (const level of [1, 17, 30]) { // small hops, a big jump to 10, a big jump to 20
+        // Small hops, a big jump to 10, two-digit sums up to 20 (the widest of each level's sums).
+        for (const level of [1, 17, 21, 30]) {
+          const seed = widestSeed(level);
+          const p = generate(level, createRng(seed, level)).puzzle;
+          const state = mistake ? { wrong: [p.answer === 1 ? 2 : 1] } : null;
           // The save is written before the app loads (the app reads it once, and resumes it straight away).
-          await page.addInitScript(([lvl, seed, version]) => {
+          await page.addInitScript(([lvl, sd, version, st]) => {
             localStorage.setItem('logic-lane:resume', JSON.stringify({ gameId: 'frog-hops', gameVersion: version,
-              level: lvl, n: 0, seed, state: null, active: true, savedAt: Date.now() }));
-          }, /** @type {[number, string, number]} */ ([level, SEED, frogHops.version]));
+              level: lvl, n: 0, seed: sd, state: st, active: true, savedAt: Date.now() }));
+          }, /** @type {[number, string, number, unknown]} */ ([level, seed, frogHops.version, state]));
           await page.goto('./');
           await expect(page.locator('.level-label')).toHaveText(`Level ${level}`); // really this level on screen
           await expect(page.locator('.fh')).toBeVisible();
+          if (mistake) await expect(page.locator('.fh-hint')).toHaveText(hintFor(p));
           const m = await page.evaluate(() => {
             const box = (/** @type {Element} */ e) => e.getBoundingClientRect();
             const keys = [...document.querySelectorAll('.fh-key')].map(box);
             const shown = [...document.querySelectorAll('.fh-track')].filter((t) => box(t).width > 0);
             const marks = [...(shown[0]?.querySelectorAll('.fh-label, .fh-frog, .fh-tick, .fh-hop-label') ?? [])].map(box);
-            const all = [...keys, ...marks, box(/** @type {Element} */ (document.querySelector('.fh-board')))];
+            const sum = [...document.querySelectorAll('.fh-sum > *')].map(box);
+            const labels = [...(shown[0]?.querySelectorAll('.fh-label') ?? [])].map(box).sort((a, b) => a.left - b.left);
+            const all = [...keys, ...marks, ...sum, box(/** @type {Element} */ (document.querySelector('.fh-board'))),
+              box(/** @type {Element} */ (document.querySelector('.fh-hint')))];
             return {
               scrollW: document.documentElement.scrollWidth,
               scrollH: document.documentElement.scrollHeight,
@@ -228,9 +254,10 @@ test.describe('Frog Hops', { tag: '@game:frog-hops' }, () => {
               bottom: Math.max(...all.map((b) => b.bottom)),
               smallest: Math.min(...keys.flatMap((b) => [b.width, b.height])),
               tracks: shown.length,
+              labelGap: labels.length === 2 ? labels[1].left - labels[0].right : 99,
             };
           });
-          const where = `${w}x${h}, level ${level}`;
+          const where = `${w}x${h}, level ${level}, seed ${seed}`;
           expect(m.scrollW, where).toBeLessThanOrEqual(w);
           expect(m.scrollH, where).toBeLessThanOrEqual(h);
           expect(m.left, where).toBeGreaterThanOrEqual(0);
@@ -238,9 +265,36 @@ test.describe('Frog Hops', { tag: '@game:frog-hops' }, () => {
           expect(m.bottom, where).toBeLessThanOrEqual(h);
           expect(m.smallest, where).toBeGreaterThanOrEqual(64);
           expect(m.tracks, where).toBe(1); // one line drawn: the whole one, or the closer look
+          expect(m.labelGap, where).toBeGreaterThanOrEqual(3); // the start and landing labels never touch
         }
       }
     });
+  }
+
+  test('small hops of 1: the start and landing labels never touch, upright or sideways', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone only: sizes are set by hand');
+    let seed = '';
+    for (let i = 0; !seed; i++) {
+      const p = generate(1, createRng(`one${i}`, 1)).puzzle;
+      if (p.hop === 1 && p.start === 0) seed = `one${i}`; // 0 + 1 = ?, the two labels side by side
+    }
+    for (const [w, h] of /** @type {[number, number][]} */ ([[390, 844], [360, 640], [640, 360], [740, 360]])) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.addInitScript(([sd, version]) => {
+        localStorage.setItem('logic-lane:resume', JSON.stringify({ gameId: 'frog-hops', gameVersion: version,
+          level: 1, n: 0, seed: sd, state: null, active: true, savedAt: Date.now() }));
+      }, /** @type {[string, number]} */ ([seed, frogHops.version]));
+      await page.goto('./');
+      await expect(page.locator('.fh')).toBeVisible();
+      const gap = await page.evaluate(() => {
+        const shown = [...document.querySelectorAll('.fh-track')].filter((t) => t.getBoundingClientRect().width > 0);
+        const [a, b] = [...shown[0].querySelectorAll('.fh-label')].map((e) => e.getBoundingClientRect())
+          .sort((x, y) => x.left - y.left);
+        return b.left - a.right;
+      });
+      expect(gap, `${w}x${h}`).toBeGreaterThanOrEqual(3);
+    }
+  });
 
   test('an upright phone: 1 to 20 in rows of 5, 0 under the middle, keys spaced', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phone only');

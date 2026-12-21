@@ -258,16 +258,16 @@ describe('frog-hops screen helpers', () => {
     expect(svg).not.toMatch(/script|href|on\w+=/i); // only draws
   });
 
-  it('zooms in on the start and the landing, at least 4 wide, inside the line', () => {
-    expect(zoomOf({ top: 10, start: 6, landing: 7 })).toEqual([4, 8]);
-    expect(zoomOf({ top: 10, start: 0, landing: 1 })).toEqual([0, 4]);
-    expect(zoomOf({ top: 10, start: 10, landing: 9 })).toEqual([6, 10]);
+  it('zooms in on the start and the landing, at least 3 wide, inside the line', () => {
+    expect(zoomOf({ top: 10, start: 6, landing: 7 })).toEqual([5, 8]);
+    expect(zoomOf({ top: 10, start: 0, landing: 1 })).toEqual([0, 3]);
+    expect(zoomOf({ top: 10, start: 10, landing: 9 })).toEqual([7, 10]);
     expect(zoomOf({ top: 20, start: 18, landing: 6 })).toEqual([5, 19]);
     for (let level = 1; level <= 30; level++) {
       for (let s = 0; s < 50; s++) {
         const p = at(level, s);
         const [lo, hi] = zoomOf(p);
-        expect(hi - lo).toBeGreaterThanOrEqual(4);
+        expect(hi - lo).toBeGreaterThanOrEqual(3);
         expect(lo >= 0 && hi <= p.top).toBe(true);
         expect(Math.min(p.start, p.landing) >= lo && Math.max(p.start, p.landing) <= hi).toBe(true);
       }
