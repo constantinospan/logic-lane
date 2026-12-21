@@ -296,6 +296,38 @@ test.describe('Frog Hops', { tag: '@game:frog-hops' }, () => {
     }
   });
 
+  test('small hops on a phone: the frog stands beside its number and hides none of the hops', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone only: sizes are set by hand');
+    /** One hop of 1, forward or back, on level 4 (both ways). @param {'+' | '-'} dir */
+    const seedFor = (dir) => {
+      for (let i = 0; ; i++) {
+        const p = generate(4, createRng(`hop${i}`, 4)).puzzle;
+        if (p.hop === 1 && p.dir === dir) return `hop${i}`;
+      }
+    };
+    for (const dir of /** @type {('+' | '-')[]} */ (['+', '-'])) {
+      const seed = seedFor(dir);
+      for (const [w, h] of /** @type {[number, number][]} */ ([[360, 640], [390, 844], [412, 915], [640, 360]])) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('./');
+        await page.evaluate(([sd, version]) => {
+          localStorage.setItem('logic-lane:resume', JSON.stringify({ gameId: 'frog-hops', gameVersion: version,
+            level: 4, n: 0, seed: sd, state: null, active: true, savedAt: Date.now() }));
+        }, /** @type {[string, number]} */ ([seed, frogHops.version]));
+        await page.goto('./#/play/frog-hops');
+        await expect(page.locator('.fh')).toBeVisible();
+        // How much of the hop's width the frog covers, in px.
+        const covered = await page.evaluate(() => {
+          const shown = [...document.querySelectorAll('.fh-track')].filter((t) => t.getBoundingClientRect().width > 0);
+          const frog = /** @type {Element} */ (shown[0].querySelector('.fh-frog')).getBoundingClientRect();
+          const arc = /** @type {Element} */ (shown[0].querySelector('.fh-arcs path')).getBoundingClientRect();
+          return Math.max(0, Math.min(frog.right, arc.right) - Math.max(frog.left, arc.left));
+        });
+        expect(covered, `${dir} at ${w}x${h}`).toBeLessThanOrEqual(4);
+      }
+    }
+  });
+
   test('an upright phone: 1 to 20 in rows of 5, 0 under the middle, keys spaced', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'phone only');
     await page.setViewportSize({ width: 360, height: 640 });

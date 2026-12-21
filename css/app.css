@@ -1857,6 +1857,23 @@ button {
   }
 }
 
+/* Phones (upright, and sideways below): a small hop is only about 30 px wide, so the frog stands beside its number,
+   on the side away from the hops, and the hops are taller. Then every hop shows whole between the frog and the `?`. */
+@media (max-width: 519px), (orientation: landscape) and (max-height: 519px) {
+  .fh-hops .fh-frog {
+    bottom: calc(var(--fh-label-h) - 1px);
+    transform: translateX(-92%);
+  }
+
+  .fh-hops.fh-back .fh-frog {
+    transform: translateX(-8%);
+  }
+
+  .fh-hops .fh-arcs {
+    height: min(56px, 100% - var(--fh-label-h));
+  }
+}
+
 @media (max-width: 389px) {
   .fh {
     --fh-side: 4px;
