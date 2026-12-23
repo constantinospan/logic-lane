@@ -1874,6 +1874,13 @@ button {
   }
 }
 
+/* Sideways phones: the line hugs the screen's edge, so a smaller frog fits beside 0 (or the top) without poking out. */
+@media (orientation: landscape) and (max-height: 519px) {
+  .fh-hops .fh-frog {
+    font-size: 1.6rem;
+  }
+}
+
 @media (max-width: 389px) {
   .fh {
     --fh-side: 4px;
