@@ -323,7 +323,7 @@ test.describe('Frog Hops', { tag: '@game:frog-hops' }, () => {
           const arc = /** @type {Element} */ (shown[0].querySelector('.fh-arcs path')).getBoundingClientRect();
           return Math.max(0, Math.min(frog.right, arc.right) - Math.max(frog.left, arc.left));
         });
-        expect(covered, `${dir} at ${w}x${h}`).toBeLessThanOrEqual(4);
+        expect(covered, `${dir} at ${w}x${h}`).toBeLessThanOrEqual(6); // the 🐸 is a little wider on Linux than on a Mac
       }
     }
   });
