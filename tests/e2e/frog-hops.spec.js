@@ -309,13 +309,15 @@ test.describe('Frog Hops', { tag: '@game:frog-hops' }, () => {
       const seed = seedFor(dir);
       for (const [w, h] of /** @type {[number, number][]} */ ([[360, 640], [390, 844], [412, 915], [640, 360]])) {
         await page.setViewportSize({ width: w, height: h });
-        await page.goto('./');
-        await page.evaluate(([sd, version]) => {
+        // The save is written before the app loads (it reads it once, and resumes it straight away).
+        await page.addInitScript(([sd, version]) => {
           localStorage.setItem('logic-lane:resume', JSON.stringify({ gameId: 'frog-hops', gameVersion: version,
             level: 4, n: 0, seed: sd, state: null, active: true, savedAt: Date.now() }));
         }, /** @type {[string, number]} */ ([seed, frogHops.version]));
-        await page.goto('./#/play/frog-hops');
+        await page.goto('./');
+        await expect(page.locator('.level-label')).toHaveText('Level 4');
         await expect(page.locator('.fh')).toBeVisible();
+        expect(await page.locator('.fh').getAttribute('class'), `${dir} at ${w}x${h}`).toContain(dir === '+' ? 'fh-forward' : 'fh-back');
         // How much of the hop's width the frog covers, in px.
         const covered = await page.evaluate(() => {
           const shown = [...document.querySelectorAll('.fh-track')].filter((t) => t.getBoundingClientRect().width > 0);
@@ -324,6 +326,45 @@ test.describe('Frog Hops', { tag: '@game:frog-hops' }, () => {
           return Math.max(0, Math.min(frog.right, arc.right) - Math.max(frog.left, arc.left));
         });
         expect(covered, `${dir} at ${w}x${h}`).toBeLessThanOrEqual(6); // the 🐸 is a little wider on Linux than on a Mac
+      }
+    }
+  });
+
+  test('small hops on a phone: beside 0, or beside the top hopping back, the frog stays on screen', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone only: sizes are set by hand');
+    /** A small-hop puzzle whose frog starts at the end of the line, on the side it stands. @param {'+' | '-'} dir */
+    const seedFor = (dir) => {
+      for (const level of [1, 2, 3, 4]) {
+        for (let i = 0; i < 2000; i++) {
+          const p = generate(level, createRng(`edge${i}`, level)).puzzle;
+          if (p.dir === dir && p.start === (dir === '+' ? 0 : p.top)) return { level, seed: `edge${i}` };
+        }
+      }
+      throw new Error(`no puzzle starting at the end, ${dir}`);
+    };
+    for (const dir of /** @type {('+' | '-')[]} */ (['+', '-'])) {
+      const { level, seed } = seedFor(dir);
+      for (const [w, h] of /** @type {[number, number][]} */ ([[360, 640], [390, 844], [412, 915], [640, 360], [740, 360]])) {
+        await page.setViewportSize({ width: w, height: h });
+        // The save is written before the app loads (it reads it once, and resumes it straight away).
+        await page.addInitScript(([lvl, sd, version]) => {
+          localStorage.setItem('logic-lane:resume', JSON.stringify({ gameId: 'frog-hops', gameVersion: version,
+            level: lvl, n: 0, seed: sd, state: null, active: true, savedAt: Date.now() }));
+        }, /** @type {[number, string, number]} */ ([level, seed, frogHops.version]));
+        await page.goto('./');
+        await expect(page.locator('.level-label')).toHaveText(`Level ${level}`);
+        await expect(page.locator('.fh')).toBeVisible();
+        expect(await page.locator('.fh').getAttribute('class'), `${dir} at ${w}x${h}`).toContain(dir === '+' ? 'fh-forward' : 'fh-back');
+        const m = await page.evaluate(() => {
+          const shown = [...document.querySelectorAll('.fh-track')].filter((t) => t.getBoundingClientRect().width > 0);
+          const frog = /** @type {Element} */ (shown[0].querySelector('.fh-frog')).getBoundingClientRect();
+          return { left: frog.left, right: frog.right, scrollW: document.documentElement.scrollWidth };
+        });
+        const where = `${dir} level ${level} seed ${seed} at ${w}x${h}`;
+        // 4 px to spare: the 🐸 is a little wider on Linux than on a Mac.
+        expect(m.left, where).toBeGreaterThanOrEqual(4);
+        expect(m.right, where).toBeLessThanOrEqual(w - 4);
+        expect(m.scrollW, where).toBeLessThanOrEqual(w);
       }
     }
   });

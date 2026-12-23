@@ -701,7 +701,8 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
 - **Small hops on phones (owner, 2026-12-21, after PR #81's review):** a small hop is only about 30 px wide on a phone,
   and the frog hid half of it. On phones (upright, and sideways ones) the frog stands beside its number, on the side
   away from the hops (left when it hops forward, right when it hops back), and the small hops are taller (56 px), so
-  every hop shows whole. On sideways phones the frog is a little smaller there, so beside 0 it stays on screen.
+  every hop shows whole. The line has extra room at the end on the frog's side, so beside 0 (or beside the top,
+  hopping back) the frog stays on screen; on sideways phones the frog is also a little smaller there.
   Tablets, desktop and the big jump are as before.
 - **Assumptions from the idea check (2026-12-21), built as stated:**
   1. Both directions: the frog hops forward (adding) and back (taking away).
