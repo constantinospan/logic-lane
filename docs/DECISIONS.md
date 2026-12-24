@@ -698,6 +698,12 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   keys never go under 64 px. Tested at 13 sizes from 360×640 and 640×360 to tablets and desktop. 21 keys of 64 px
   can't fit the smallest screens: upright phones under about 630 px of height (e.g. 360×560) and sideways ones under
   about 330 px (e.g. 640×300) scroll up and down.
+- **Small hops on phones (owner, 2026-12-21, after PR #81's review):** a small hop is only about 30 px wide on a phone,
+  and the frog hid half of it. On phones (upright, and sideways ones) the frog stands beside its number, on the side
+  away from the hops (left when it hops forward, right when it hops back), and the small hops are taller (56 px), so
+  every hop shows whole. The line has extra room at the end on the frog's side, so beside 0 (or beside the top,
+  hopping back) the frog stays on screen; on sideways phones the frog is also a little smaller there.
+  Tablets, desktop and the big jump are as before.
 - **Assumptions from the idea check (2026-12-21), built as stated:**
   1. Both directions: the frog hops forward (adding) and back (taking away).
   2. Ladder order: small hops up to 10 first, then one big jump up to 10, then up to 20. Within each band the missing

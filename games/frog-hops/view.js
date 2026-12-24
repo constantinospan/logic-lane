@@ -174,7 +174,7 @@ export function mountView(el, p, api) {
   const wrong = restoreWrong(p, api.state);
 
   el.replaceChildren();
-  const wrap = make('div', `fh fh-${p.look} fh-top-${p.top}`);
+  const wrap = make('div', `fh fh-${p.look} fh-top-${p.top} fh-${p.dir === '+' ? 'forward' : 'back'}`);
 
   // What went wrong, in big simple words. Its space is kept while it's empty, so nothing jumps.
   const hintLine = make('p', 'fh-hint');
