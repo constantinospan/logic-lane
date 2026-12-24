@@ -726,8 +726,11 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   cream cone, dice. More from level 3: tennis ball, globe, drum, battery, book, parcel, traffic cone, toy block.
   Look-alikes, only from level 24: orange, candle, toilet roll, brick, party hat, ice cube. No plain shapes (no
   giveaways: an ice cream cone, not a cone; a dice, not a cube). Nothing that would teach something false: no egg
-  as a ball, no tent or pyramid. The ice cream cone is drawn filled to the brim with no scoop, because a scoop on top
-  would be a ball too. The unit tests check the list against their own copy of each thing's shape.
+  as a ball, no tent or pyramid. The ice cream cone is drawn filled to the brim with no scoop, and the party hat has no
+  pompom, because a ball on top would make them two shapes. The ice cube is clear ice (near-white, see-through faces,
+  a grey-blue outline, air bubbles, a crack and a drip), seen from the other side from the cube bin, so it never looks
+  like the bin. The unit tests check the list against their own copy of each thing's shape, and that no thing is drawn
+  the same as a bin.
 - **Ladder (30 levels, 1 puzzle each, Easy 1 / Medium 11 / Hard 21, owner's answer: all three ways to grow):**
 
   | Levels | Bins | Things | Look-alikes | Names |
@@ -749,15 +752,17 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
 - **Mistakes:** the wrong bin wiggles and the thing goes back to its place (it flies back after a drag, and wiggles).
   A hint shows on screen, about the thing's own shape, without naming the bin: "Try again." and then "It's round all
   over." (ball), "Round, with flat ends." (tube), "It has long sides." (box), "It has a point." (cone) or "All sides
-  match." (cube). Nothing is lost. A tap on a bin with nothing picked says "Tap a picture first."
-- **🔊:** reads the bins' names in their order on screen: "Ball or box?" up to "Sphere, cylinder, cuboid, cone or
-  cube?" (6 words at most). After a mistake 🔊 still reads the names; the hint shows on screen only, as in Frog Hops
-  (D32). Nothing is spoken by itself (no auto speech).
+  match." (cube). Nothing is lost. A tap on a bin with nothing picked says "Tap a picture first." That replaces a
+  mistake's hint, on screen and in the save.
+- **🔊:** says what to do, then the bins' names in their order on screen: "Put each one in its shape. Ball or box?"
+  up to "… Sphere, cylinder, cuboid, cone or cube?" (two sentences of 6 words at most). After a mistake 🔊 still reads
+  the same; the hint shows on screen only, as in Frog Hops (D32). Nothing is spoken by itself (no auto speech).
 - **Saved (D7):** which things are sorted, the wrong tries (each thing and bin once) and the hint on screen, so a
   reload puts the things back in their bins and shows the same hint.
 - **Drag:** pointer events only (touch and mouse share one path), with pointer capture. A press becomes a drag after
   8 px; a copy of the thing follows the finger, just above it, and the bin under it lights up (12 px to spare round
-  each bin). Let go away from the bins and it goes back. Things can't scroll the page (`touch-action: none`); the
+  each bin). Let go away from the bins and it goes back. Grabbing or tapping a thing while it still flies back lands
+  it at once. Things can't scroll the page (`touch-action: none`); the
   rest of the screen can. Reduced motion: no wiggle, no fly-back, no pop.
 - **Fits the screen:** wide screens show the things in one row and the bins in one row. Narrow upright phones (under
   520 px wide) use two even rows of each (8 things in 4 + 4, 5 bins in 3 + 2). Sideways phones (under 520 px tall)

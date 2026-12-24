@@ -72,5 +72,15 @@ export function ask(bins, names) {
   return text[0].toUpperCase() + text.slice(1);
 }
 
-/** What 🔊 reads before the bins are drawn. */
+/** What 🔊 reads before the bins are drawn, and what it says first once they are. */
 export const START = 'Put each one in its shape.';
+
+/**
+ * What 🔊 reads on a puzzle: what to do, then the bins' names ("Put each one in its shape. Ball or box?").
+ * @param {Shape[]} bins
+ * @param {Names} names
+ * @returns {string}
+ */
+export function spoken(bins, names) {
+  return `${START} ${ask(bins, names)}`;
+}

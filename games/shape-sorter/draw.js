@@ -172,11 +172,11 @@ const ART = {
   })(),
   'traffic-cone': cone(50, 12, 84, 30, 8, '#f4772a',
     coneBand(50, 12, 84, 30, 8, 34, 44, '#ffffff') + coneBand(50, 12, 84, 30, 8, 58, 68, '#ffffff')),
-  'party-hat': cone(50, 20, 84, 27, 8, '#9b5de5',
+  // No pompom on top: a ball there would make it two shapes (as with the ice cream cone's scoop).
+  'party-hat': cone(50, 14, 84, 27, 8, '#9b5de5',
     '<circle cx="44" cy="52" r="3.5" fill="#ffd166"/><circle cx="56" cy="64" r="3.5" fill="#ffd166"/>'
-    + '<circle cx="40" cy="74" r="3.5" fill="#ffd166"/><circle cx="52" cy="40" r="3" fill="#ffd166"/>'
-    + '<circle cx="62" cy="78" r="3.5" fill="#ffd166"/>')
-    + `<circle cx="50" cy="15" r="7" fill="#ef476f" ${LINE}/>`,
+    + '<circle cx="40" cy="74" r="3.5" fill="#ffd166"/><circle cx="51" cy="36" r="3" fill="#ffd166"/>'
+    + '<circle cx="62" cy="78" r="3.5" fill="#ffd166"/>'),
 
   dice: cuboid(CUBE, '#ffffff', (at) =>
     [[0.25, 0.25], [0.75, 0.25], [0.5, 0.5], [0.25, 0.75], [0.75, 0.75]].map(([u, t]) => dot(at.front(u, t), INK)).join('')
@@ -185,8 +185,24 @@ const ART = {
   'toy-block': cuboid(CUBE, '#06d6a0', () =>
     '<path d="M33 74 L42 50 L51 74 M36.5 66 H47.5" fill="none" stroke="#ffffff" stroke-width="5"'
     + ' stroke-linecap="round" stroke-linejoin="round"/>'),
-  'ice-cube': cuboid(CUBE, '#bfe6f7', () =>
-    '<path d="M29 50 V62 M35 48 V53" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>'),
+  // Clear ice, seen from the other side (top and side to the left), with soft corners, bubbles, a crack and a drip,
+  // so it never looks like the cube bin. Still a cube: the front is square and the depth matches.
+  'ice-cube': (() => {
+    const ICE = 'stroke="#46667f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+    const top = 'M38 42 L20 28 L58 28 L76 42 Z';
+    const side = 'M38 42 L20 28 L20 66 L38 80 Z';
+    const front = 'M38 42 H76 V80 H38 Z';
+    return `<path d="${side}" fill="#cddbe4"/>`
+      + `<path d="${top}" fill="#e9f1f5"/>`
+      + `<path d="${front}" fill="#ffffff" fill-opacity="0.7"/>`
+      + '<path d="M44 50 V62 M49 48 V52" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>'
+      + '<circle cx="62" cy="58" r="2.4" fill="none" stroke="#8fb0c6" stroke-width="1.5"/>'
+      + '<circle cx="54" cy="70" r="1.8" fill="none" stroke="#8fb0c6" stroke-width="1.5"/>'
+      + '<circle cx="28" cy="52" r="1.8" fill="none" stroke="#8fb0c6" stroke-width="1.5"/>'
+      + '<path d="M70 48 L65 55 L70 60" fill="none" stroke="#8fb0c6" stroke-width="1.5" stroke-linecap="round"/>'
+      + `<path d="${front} ${top} ${side}" fill="none" ${ICE}/>`
+      + `<path d="M60 84 C63 89 63 93 60 93 C57 93 57 89 60 84 Z" fill="#eef6fa" ${ICE.replace('3.5"', '2"')}/>`;
+  })(),
 };
 
 /** The bins' plain shapes, all one colour, so the colour of a thing is never a clue. */

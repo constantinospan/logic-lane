@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import shapeSorter from '../../../games/shape-sorter/game.js';
 import { generate } from '../../../games/shape-sorter/generate.js';
-import { LEVELS, MAX_PER_BIN, REAL_FROM, START, ask, rulesFor } from '../../../games/shape-sorter/levels.js';
+import { LEVELS, MAX_PER_BIN, REAL_FROM, START, ask, rulesFor, spoken } from '../../../games/shape-sorter/levels.js';
 import { NAMES, SHAPES, THINGS, thingOf } from '../../../games/shape-sorter/things.js';
 import { solve } from '../../../games/shape-sorter/solve.js';
 import { DRAWN, shapeSvg, thingSvg } from '../../../games/shape-sorter/draw.js';
@@ -67,6 +67,12 @@ describe('shape-sorter things', () => {
     }
   });
 
+  it('never draws a thing the same as a bin (the ice cube is clear ice, not the cube bin)', () => {
+    const bins = SHAPES.map((sh) => shapeSvg(sh));
+    for (const t of THINGS) expect(bins, t.id).not.toContain(thingSvg(t.id));
+    expect(thingSvg('ice-cube')).not.toContain('#a9d6e5'); // not the bins' blue
+  });
+
   it('draws every thing and every shape as our own SVG, with no text or outside images', () => {
     expect([...DRAWN].sort()).toEqual(THINGS.map((t) => t.id).sort());
     for (const svg of [...THINGS.map((t) => thingSvg(t.id)), ...SHAPES.map((s) => shapeSvg(s))]) {
@@ -125,6 +131,8 @@ describe('shape-sorter ladder', () => {
     expect(ask(['sphere', 'cylinder', 'cuboid', 'cone', 'cube'], 'simple')).toBe('Ball, tube, box, cone or cube?');
     expect(ask(['cube', 'cylinder', 'sphere', 'cuboid', 'cone'], 'real')).toBe('Cube, cylinder, sphere, cuboid or cone?');
     expect(words(ask(SHAPES, 'real'))).toBeLessThanOrEqual(6);
+    // 🔊 says what to do first, then the names.
+    expect(spoken(['sphere', 'cuboid'], 'simple')).toBe('Put each one in its shape. Ball or box?');
     for (let level = 1; level <= 31; level++) {
       expect(shapeSorter.instruction(level)).toBe(START);
       expect(words(shapeSorter.instruction(level))).toBeLessThanOrEqual(6);

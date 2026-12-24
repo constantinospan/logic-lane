@@ -2,7 +2,7 @@
 // fits the screen. The heavy checks (every level, every thing's shape) are unit tests (D20).
 import { expect, readSave, test } from './fixtures.js';
 import { generate } from '../../games/shape-sorter/generate.js';
-import { ask } from '../../games/shape-sorter/levels.js';
+import { spoken } from '../../games/shape-sorter/levels.js';
 import { PICK_FIRST, hintFor } from '../../games/shape-sorter/view.js';
 import { createRng } from '../../js/core/rng.js';
 import shapeSorter from '../../games/shape-sorter/game.js';
@@ -90,7 +90,7 @@ test.describe('Shape Sorter', { tag: '@game:shape-sorter' }, () => {
     const save = await readSave(page);
     expect(save).toMatchObject({ gameId: 'shape-sorter', level: 1 });
     const { puzzle } = puzzleAt(1, save.seed);
-    expect(await lastSpoken(page)).toBe(ask(puzzle.bins, 'simple')); // e.g. "Ball or box?"
+    expect(await lastSpoken(page)).toBe(spoken(puzzle.bins, 'simple')); // "Put each one in its shape. Ball or box?"
   });
 
   test('tap a thing, then its bin: it goes in and stays shown in the bin', async ({ page }) => {
@@ -138,7 +138,7 @@ test.describe('Shape Sorter', { tag: '@game:shape-sorter' }, () => {
       await expect(page.locator('.sh-ghost')).toHaveCount(0);
       await expect(bin(page, wrong).locator(`.sh-in-thing[data-id="${p.things[1]}"]`)).toHaveCount(0);
       await expect(hint).toHaveText(hintFor(p.bins[homes[1]]));
-      expect(await lastSpoken(page)).toBe(ask(p.bins, 'simple')); // the hint is on screen only
+      expect(await lastSpoken(page)).toBe(spoken(p.bins, 'simple')); // the hint is on screen only
       expect(await readSave(page)).toMatchObject({ state: { sorted: [0], wrong: [[1, wrong]], hint: 1 } });
 
       await page.reload();
@@ -146,7 +146,7 @@ test.describe('Shape Sorter', { tag: '@game:shape-sorter' }, () => {
       await expect(thing(page, 0)).toBeHidden();
       await expect(bin(page, homes[0]).locator('.sh-in-thing')).toHaveCount(1);
       await expect(hint).toHaveText(hintFor(p.bins[homes[1]]));
-      expect(await lastSpoken(page)).toBe(ask(p.bins, 'simple'));
+      expect(await lastSpoken(page)).toBe(spoken(p.bins, 'simple'));
       // The same wrong bin again is counted once, and the right one still works.
       await thing(page, 1).click();
       await bin(page, wrong).click();
@@ -163,6 +163,68 @@ test.describe('Shape Sorter', { tag: '@game:shape-sorter' }, () => {
     expect(await readSave(page)).toMatchObject({ state: null });
   });
 
+  test('"Tap a picture first." replaces a mistake\'s hint, and a reload shows the same', async ({ page }) => {
+    const { homes } = await open(page, 4);
+    await thing(page, 0).click();
+    await bin(page, wrongBin(homes, 0)).click();
+    await expect(page.locator('.sh-hint')).not.toHaveText('');
+    expect(await readSave(page)).toMatchObject({ state: { hint: 0 } });
+    await bin(page, 0).click(); // nothing picked
+    await expect(page.locator('.sh-hint')).toHaveText(PICK_FIRST);
+    expect(await readSave(page)).toMatchObject({ state: { hint: null } });
+    await page.reload();
+    await expect(page.locator('.sh')).toBeVisible();
+    await expect(page.locator('.sh-hint')).toHaveText('');
+  });
+
+  test('grabbing a thing again while it flies back: it stays lifted for the whole new drag', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const { homes } = await open(page, 6);
+    await dragTo(page, thing(page, 0), await middle(bin(page, wrongBin(homes, 0))));
+    // Straight away (well within the 250 ms fly-back), grab it again and hold it mid-drag.
+    const a = await thing(page, 0).boundingBox();
+    if (!a) throw new Error('no thing');
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(a.x + a.width / 2 + 30, a.y + a.height / 2 + 40, { steps: 3 });
+    await page.waitForTimeout(400); // past when the old fly-back would have landed
+    await expect(thing(page, 0)).toHaveClass(/sh-lifted/);
+    await expect(page.locator('.sh-ghost')).toHaveCount(1);
+    const home = await middle(bin(page, homes[0]));
+    await page.mouse.move(home.x, home.y, { steps: 4 });
+    await page.mouse.up();
+    await expect(thing(page, 0)).toBeHidden();
+    await expect(page.locator('.sh-ghost')).toHaveCount(0);
+  });
+
+  // A real touch drag (touch pointers, not the mouse), so `touch-action: none` on the things stays: without it the
+  // browser takes the touch for scrolling and cancels the drag. Chromium only (the phone project): Playwright can only
+  // send touch moves through Chromium's DevTools protocol.
+  test('a real touch drag puts a thing in its bin', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'touch moves need Chromium (the phone project)');
+    const { puzzle: p, homes } = await open(page, 7);
+    const a = await thing(page, 2).boundingBox();
+    if (!a) throw new Error('no thing');
+    const to = await middle(bin(page, homes[2]));
+    const cdp = await page.context().newCDPSession(page);
+    await page.evaluate(() => {
+      /** @type {any} */ (window).__types = [];
+      document.addEventListener('pointerdown', (e) => /** @type {any} */ (window).__types.push(e.pointerType));
+      document.addEventListener('pointercancel', () => /** @type {any} */ (window).__types.push('cancel'));
+    });
+    /** @param {'touchStart' | 'touchMove' | 'touchEnd'} type @param {number} x @param {number} y */
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent',
+      { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const [x0, y0] = [a.x + a.width / 2, a.y + a.height / 2];
+    await touch('touchStart', x0, y0);
+    for (let k = 1; k <= 10; k++) await touch('touchMove', x0 + ((to.x - x0) * k) / 10, y0 + ((to.y - y0) * k) / 10);
+    await touch('touchEnd', to.x, to.y);
+    await expect(thing(page, 2)).toBeHidden();
+    await expect(bin(page, homes[2]).locator(`.sh-in-thing[data-id="${p.things[2]}"]`)).toBeVisible();
+    expect(await page.evaluate(() => /** @type {any} */ (window).__types)).toEqual(['touch']); // and never cancelled
+    expect(await readSave(page)).toMatchObject({ state: { sorted: [2] } });
+  });
+
   test('a reload restores the things already sorted, from a saved game', async ({ page }) => {
     const { homes } = puzzleAt(30);
     const { puzzle: p } = await open(page, 30, { sorted: [2, 5], wrong: [], hint: null });
@@ -171,7 +233,7 @@ test.describe('Shape Sorter', { tag: '@game:shape-sorter' }, () => {
     await expect(page.locator('.sh-in-thing')).toHaveCount(2);
     for (const i of [2, 5]) await expect(bin(page, homes[i]).locator(`.sh-in-thing[data-id="${p.things[i]}"]`)).toBeVisible();
     await expect(page.locator('.sh-thing:visible')).toHaveCount(6);
-    expect(await lastSpoken(page)).toBe(ask(p.bins, 'real')); // real names at the top levels
+    expect(await lastSpoken(page)).toBe(spoken(p.bins, 'real')); // real names at the top levels
   });
 
   test('sorting every thing celebrates and moves on to the next level', async ({ page }) => {

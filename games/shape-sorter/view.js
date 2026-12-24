@@ -1,8 +1,9 @@
 // Shape Sorter's screen: the things to sort on top, the shape bins under them. She drags a thing onto a bin, or taps
 // the thing and then the bin. The right bin keeps it (a small copy shows in the bin, and its place in the row stays
-// empty). A wrong bin wiggles, the thing goes back, and a gentle hint shows on screen. 🔊 keeps reading the bins' names.
+// empty). A wrong bin wiggles, the thing goes back, and a gentle hint shows on screen. 🔊 keeps reading what to do and
+// the bins' names.
 
-import { ask } from './levels.js';
+import { ask, spoken } from './levels.js';
 import { thingOf } from './things.js';
 import { shapeSvg, thingSvg } from './draw.js';
 import { solve } from './solve.js';
@@ -205,10 +206,25 @@ export function mountView(el, p, api) {
     }
     if (!progress.wrong.some(([wi, wb]) => wi === i && wb === b)) progress.wrong.push([i, b]);
     progress.hint = i;
-    showHint(); // on screen only: 🔊 keeps reading the bins' names (as in Frog Hops, D32)
+    showHint(); // on screen only: 🔊 keeps reading what to do and the bins' names (as in Frog Hops, D32)
     save();
     if (!reduced) wiggle(bins[b].bin);
     return false;
+  };
+
+  /**
+   * A thing flying back to its place after a wrong drop: its copy, and the timer that lands it.
+   * @type {{ i: number, ghost: HTMLElement, timer: number } | null}
+   */
+  let flying = null;
+
+  /** Land a thing that's still flying back straight away (she's grabbed or tapped again). */
+  const landNow = () => {
+    if (!flying) return;
+    clearTimeout(flying.timer);
+    flying.ghost.remove();
+    things[flying.i].classList.remove('sh-lifted');
+    flying = null;
   };
 
   // ---------- Tapping ----------
@@ -218,6 +234,7 @@ export function mountView(el, p, api) {
   /** @param {number} i */
   const tapThing = (i) => {
     if (done || progress.sorted.includes(i) || (dragged.i === i && performance.now() - dragged.at < 400)) return;
+    landNow();
     pick(picked === i ? null : i);
   };
 
@@ -225,6 +242,11 @@ export function mountView(el, p, api) {
   const tapBin = (b) => {
     if (done) return;
     if (picked === null) {
+      // This replaces a mistake's hint, so the saved hint goes too: a reload shows what was on screen.
+      if (progress.hint !== null) {
+        progress.hint = null;
+        save();
+      }
       hintLine.textContent = PICK_FIRST;
       return;
     }
@@ -279,11 +301,14 @@ export function mountView(el, p, api) {
     ghost.classList.add('sh-ghost-back');
     ghost.style.left = `${home.left}px`;
     ghost.style.top = `${home.top}px`;
-    timers.push(window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      flying = null;
       ghost.remove();
       things[i].classList.remove('sh-lifted');
       wiggle(things[i]);
-    }, BACK_MS));
+    }, BACK_MS);
+    timers.push(timer);
+    flying = { i, ghost, timer };
   };
 
   /** @param {PointerEvent} e */
@@ -343,8 +368,9 @@ export function mountView(el, p, api) {
   const onDown = (e) => {
     if (done || e.button > 0) return;
     // One thing at a time: a new touch replaces any drag still going (it goes back), so a lost finger-up never leaves
-    // a thing stuck to the screen.
+    // a thing stuck to the screen. One still flying back lands first.
     endDrag();
+    landNow();
     const source = e.target instanceof Element ? e.target.closest('.sh-thing') : null;
     if (!(source instanceof HTMLElement) || !row.contains(source)) return;
     const i = Number(source.dataset.i);
@@ -364,7 +390,7 @@ export function mountView(el, p, api) {
 
   for (const i of progress.sorted) putIn(i);
   showHint(); // after a reload, the same hint as before
-  api.setInstruction(ask(p.bins, p.names));
+  api.setInstruction(spoken(p.bins, p.names));
 
   wrap.append(hintLine, row, binRow);
   el.append(wrap);
@@ -379,6 +405,7 @@ export function mountView(el, p, api) {
     destroy() {
       if (drag?.ghost) drag.ghost.remove();
       drag = null;
+      landNow();
       document.querySelectorAll('.sh-ghost').forEach((g) => g.remove());
       row.removeEventListener('pointerdown', onDown);
       document.removeEventListener('pointermove', onMove);
