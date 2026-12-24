@@ -179,10 +179,9 @@ export function mountView(el, p, api) {
   // What went wrong, in big simple words. Its space is kept while it's empty, so nothing jumps.
   const hintLine = make('p', 'fh-hint');
   hintLine.setAttribute('aria-live', 'polite');
+  // The hint shows on screen only: 🔊 keeps reading the question, so she can hear it again after a mistake.
   const showHint = () => {
-    const hint = hintFor(p);
-    hintLine.textContent = hint;
-    api.setInstruction(hint);
+    hintLine.textContent = hintFor(p);
   };
 
   const board = make('div', 'fh-board');
@@ -306,7 +305,7 @@ export function mountView(el, p, api) {
   document.addEventListener('keydown', onKey);
 
   if (wrong.length) showHint(); // after a reload, the same hint as before
-  else api.setInstruction(ask(p.missing, p.look));
+  api.setInstruction(ask(p.missing, p.look));
 
   wrap.append(hintLine, board, pad);
   el.append(wrap);

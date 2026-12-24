@@ -689,7 +689,9 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   "Try again. Count along the line." with a big jump. Wrong answers are saved, so a reload keeps the hint and the grey
   keys.
 - **🔊:** "Where does the frog land?", "How many hops?" (small hops) or "How far does the frog jump?" (big jump),
-  "Where did the frog start?", and the hints.
+  "Where did the frog start?". After a mistake 🔊 still reads the question; the hint shows on screen only (owner,
+  2026-12-24, after PR #81's review: she needs to hear the question again, and the hint is already on screen).
+  The other games still switch 🔊 to their hint.
 - **Fits the screen:** upright, the pad is 1 to 20 in rows of 5 with 0 under the middle (narrow phones), or 0 to 20 in
   3 rows of 7 (tablets, desktop), under the line and the sum. Sideways phones (landscape, under 520 px tall) put the
   line and the sum on the left and the 3 rows of 7 on the right, and show a closer look at the line around the
