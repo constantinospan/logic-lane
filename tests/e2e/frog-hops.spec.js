@@ -93,13 +93,14 @@ test.describe('Frog Hops', { tag: '@game:frog-hops' }, () => {
     await expect(page.locator('.fh-slot')).toHaveText(String(wrong));
     await expect(page.locator('.fh-slot')).toHaveText('?'); // then it clears, ready for another go
     await expect(hint).toHaveText('Try again. Count the hops.');
-    expect(await lastSpoken(page)).toBe('Try again. Count the hops.');
+    expect(await lastSpoken(page)).toBe('How many hops?'); // 🔊 still reads the question; the hint is on screen
     await expect(key(page, wrong)).toHaveClass(/fh-tried/);
     expect(await readSave(page)).toMatchObject({ level: 5, n: 0, state: { wrong: [wrong] } });
 
     await page.reload();
     await expect(key(page, wrong)).toHaveClass(/fh-tried/);
     await expect(hint).toHaveText(hintFor(p));
+    expect(await lastSpoken(page)).toBe('How many hops?'); // after a reload too
     // A tried number can still be tapped (no dead end), and the right one still works.
     await key(page, wrong).click();
     expect(await readSave(page)).toMatchObject({ state: { wrong: [wrong] } }); // counted once
