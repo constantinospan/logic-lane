@@ -5,6 +5,7 @@ import { generate } from '../../games/pattern-train/generate.js';
 import { generate as generateMakeTen } from '../../games/make-ten/generate.js';
 import { generate as generateSeesaw } from '../../games/seesaw/generate.js';
 import { generate as generateFrogHops } from '../../games/frog-hops/generate.js';
+import { generate as generateShapeSorter } from '../../games/shape-sorter/generate.js';
 import { createRng } from '../../js/core/rng.js';
 
 /**
@@ -132,6 +133,29 @@ for (const level of [1, 17, 30]) {
     await page.locator(`.fh-key[data-n="${p.answer === 1 ? 2 : 1}"]`).click(); // a wrong one
     await expect(page.locator('.fh-hint')).not.toHaveText(''); // the hint and a tried key are on screen
     await expect(page.locator('.fh-tried')).toHaveCount(1);
+    expect(await violations(page)).toEqual([]);
+  });
+}
+
+for (const level of [1, 30]) {
+  test(`Shape Sorter level ${level} has no accessibility problems`, { tag: '@game:shape-sorter' }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    await page.evaluate((lvl) => {
+      const save = { gameId: 'shape-sorter', gameVersion: 1, level: lvl, n: 0, seed: 'a11y00', state: null,
+        active: true, savedAt: Date.now() };
+      localStorage.setItem('logic-lane:resume', JSON.stringify(save));
+    }, level);
+    await page.goto('./#/play/shape-sorter');
+    await expect(page.locator('.sh')).toBeVisible();
+    const { homes } = generateShapeSorter(level, createRng('a11y00', level));
+    await page.locator('.sh-thing[data-i="1"]').click(); // one sorted
+    await page.locator(`.sh-bin[data-b="${homes[1]}"]`).click();
+    await page.locator('.sh-thing[data-i="0"]').click(); // and one in a wrong bin
+    await page.locator(`.sh-bin[data-b="${homes[0] === 0 ? 1 : 0}"]`).click();
+    await expect(page.locator('.sh-hint')).not.toHaveText(''); // the hint and a sorted thing are on screen
+    await expect(page.locator('.sh-in-thing')).toHaveCount(1);
+    await page.locator('.sh-thing[data-i="0"]').click(); // and one picked
     expect(await violations(page)).toEqual([]);
   });
 }
