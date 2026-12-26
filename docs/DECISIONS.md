@@ -726,7 +726,10 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   cream cone, dice. More from level 3: tennis ball, globe, drum, battery, book, parcel, traffic cone, toy block.
   Look-alikes, only from level 24: orange, candle, toilet roll, brick, party hat, ice cube. No plain shapes (no
   giveaways: an ice cream cone, not a cone; a dice, not a cube). Nothing that would teach something false: no egg
-  as a ball, no tent or pyramid. The ice cream cone is drawn filled to the brim with no scoop, and the party hat has no
+  as a ball, no tent or pyramid. **Cube and cuboid are two groups (owner, 2026-12-26):** a cube ("all sides match")
+  only goes in the cube bin, and a cuboid ("it has long sides") in the cuboid bin, as early-years sorting usually
+  does, though in strict maths a cube is also a cuboid. The owner chose this over never showing both bins together
+  or accepting a cube in either bin, and will ask for a change if she can't learn it. The ice cream cone is drawn filled to the brim with no scoop, and the party hat has no
   pompom, because a ball on top would make them two shapes. The ice cube is clear ice (near-white, see-through faces,
   a grey-blue outline, air bubbles, a crack and a drip), seen from the other side from the cube bin, so it never looks
   like the bin. The unit tests check the list against their own copy of each thing's shape, and that no thing is drawn
