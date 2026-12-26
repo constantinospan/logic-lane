@@ -30,7 +30,7 @@ By priority. Each game gets its own idea check (D21) when it's built. Order of t
 | 4 | Make 10 ✅ | Fill the ten-frame: find the number that makes 10 | Done (D30) |
 | 5 | Frog Hops ✅ | A frog hops along a number line; find the missing start, hop or landing | Done (D32) |
 | 6 | Seesaw ✅ (Science play) | Guess which way the seesaw tips, then make it level and weigh mystery bags | Done (D31) |
-| 7 | Shape sorter | Put everyday objects into the right 3D shape bin | Nice to have |
+| 7 | Shape Sorter ✅ | Put everyday objects into the right 3D shape bin | Done (D33) |
 | 8 | What's it made of? | Match objects to wood, metal, glass or plastic | Parked |
 | 9 | Feelings faces | Guess how a character feels from a picture (our own characters) | Parked |
 
@@ -43,8 +43,7 @@ Notes for when each is built (starting points, not decisions):
   their own games, each with its own idea check: shadows (a lamp, true geometry) and water and pipes (water can't
   rise above its tank) were the next best. Sink or float, ramps and magnets were left out because a simple version
   could teach her something false. A "Science" corner on the home screen once there are 2 or 3.
-- **Shape sorter:** ball, tin, box, cone, dice into sphere, cylinder, cuboid, cone, cube; 🔊 says the names. Our own
-  SVG drawings.
+- **Shape sorter:** built as Shape Sorter, D33 (2026-12-24).
 
 **Later: each game keeps its own save (owner, 2026-11-29).** Today there's one save slot for the whole app (D7), so
 starting one game replaces another game's save. The owner wants each game to keep its own progress in the same
@@ -201,6 +200,11 @@ Notes:
   both directions (forward adds, back takes away), landing then hop then start in each band, and the sum always shown
   under the line. 21 keys of 64 px don't fit the smallest screens: upright phones need about 630 px of height, and
   sideways phones about 330 px (360×560 and 640×300 scroll).
+- Shape Sorter built (2026-12-24, D33): game 7 on the ideas list. Idea check: ask, then build. The owner chose all
+  three ways to grow (bins up to 5, then things up to 8, then look-alikes at the top), and simple names (ball, tube,
+  box) before real ones (sphere, cylinder, cuboid). 3 assumptions: drag or tap-then-tap, bins show a plain shape with
+  no words, real names from level 21. Upright phones under about 575 px of height and sideways ones under about
+  345 px (or narrower than 600 px) scroll up and down.
 - Fixed (2026-11-14): the WebKit "New!" update test failed twice in CI. Reproduced in Linux WebKit (Playwright's
   Docker image): 3 of 150 taps on "New!" did nothing, because WebKit lost the "take over" message. The app now
   sends it again every second until the new version takes over (`js/pwa/update.js`). Proven: 300 of 300 passed after

@@ -131,7 +131,9 @@ Big game tiles, tap to play. No profiles, no long-term progress shown.
 4. **Seesaw** ("Science play" on the ideas list): weight and distance on a seesaw. Built before Frog hops because
    the owner asked for it (2026-11-29). Design: D31.
 5. **Frog Hops** ("Frog hops" on the ideas list): find the missing start, hop or landing on a number line. Design: D32.
-6. The rest, by priority: the "Game ideas" list in `PLAN.md`.
+6. **Shape Sorter** ("Shape sorter" on the ideas list): put everyday things into the bin with their 3D shape.
+   Design: D33.
+7. The rest, by priority: the "Game ideas" list in `PLAN.md`.
 
 ### D14. Difficulty: one ladder per game, chosen before every game
 - Every game starts with a difficulty picker (shared screen, built once): Easy / Medium / Hard.
@@ -711,3 +713,68 @@ these rules that's about +17 s per game (10 games: about 4.5 min).
   2. Ladder order: small hops up to 10 first, then one big jump up to 10, then up to 20. Within each band the missing
      landing comes first, then the hop, then the start.
   3. The number line is always shown, with the sum (like `7 − ? = 5`) under it.
+
+### D33. Shape Sorter design (owner, 2026-12-24, idea check: build after the owner's answers)
+- **The game:** everyday things in a row on top, shape bins under them. She drags a thing onto the bin with its 3D
+  shape, or taps the thing (it lifts, with a blue ring) and then the bin. The right bin keeps it: a small copy shows
+  at the bottom of the bin, and its place in the row stays empty, so nothing moves. When every thing is in, the shell
+  celebrates. Home tile: "Shape Sorter" 📦. Our own SVG for every thing and every bin, no emoji in the game.
+- **Shapes and names (owner's answer):** ball, tube, box, cone and cube up to level 20; sphere, cylinder, cuboid, cone
+  and cube from level 21, where Hard starts (idea check assumption 3). A bin shows a plain drawing of its shape, all
+  bins the same pale blue, with no words (assumption 2), so a thing's colour is never a clue.
+- **Things (19), each truly one shape:** first ones (one per shape, levels 1 and 2): beach ball, tin, cereal box, ice
+  cream cone, dice. More from level 3: tennis ball, globe, drum, battery, book, parcel, traffic cone, toy block.
+  Look-alikes, only from level 24: orange, candle, toilet roll, brick, party hat, ice cube. No plain shapes (no
+  giveaways: an ice cream cone, not a cone; a dice, not a cube). Nothing that would teach something false: no egg
+  as a ball, no tent or pyramid. **Cube and cuboid are two groups (owner, 2026-12-26):** a cube ("all sides match")
+  only goes in the cube bin, and a cuboid ("it has long sides") in the cuboid bin, as early-years sorting usually
+  does, though in strict maths a cube is also a cuboid. The owner chose this over never showing both bins together
+  or accepting a cube in either bin, and will ask for a change if she can't learn it. The ice cream cone is drawn filled to the brim with no scoop, and the party hat has no
+  pompom, because a ball on top would make them two shapes. The ice cube is clear ice (near-white, see-through faces,
+  a grey-blue outline, air bubbles, a crack and a drip), seen from the other side from the cube bin, so it never looks
+  like the bin. The unit tests check the list against their own copy of each thing's shape, and that no thing is drawn
+  the same as a bin.
+- **Ladder (30 levels, 1 puzzle each, Easy 1 / Medium 11 / Hard 21, owner's answer: all three ways to grow):**
+
+  | Levels | Bins | Things | Look-alikes | Names |
+  |--------|------|--------|-------------|-------|
+  | 1–2    | 2    | 2      | 0           | simple, first things only |
+  | 3–4    | 2    | 3      | 0           | simple |
+  | 5–8    | 3    | 3, then 4 | 0        | simple |
+  | 9–12   | 4    | 4, then 5 | 0        | simple |
+  | 13–20  | 5    | 5, 6, then 7 | 0     | simple |
+  | 21–23  | 5    | 6, then 7 | 0        | real (a step back to 6 things while the names are new) |
+  | 24–30  | 5    | 7, then 8 | 1, 2, then 3 | real |
+
+  At most 2 things per bin. The table is `LEVELS` in `games/shape-sorter/levels.js`. Above 30: level 30's rules,
+  endless. Which shapes the bins are, and their order, is random per puzzle.
+- **Fair puzzles (D12):** the answer first: the bins, then how many things each bin gets (at least 1, so every bin
+  matters), then the look-alikes, then the other things. A solver reads the puzzle from the screen (the bins and the
+  things) and must find exactly one bin for every thing, every bin used, no bin or thing twice. The unit tests check
+  it again over 300 seeds per level, with their own list of shapes.
+- **Mistakes:** the wrong bin wiggles and the thing goes back to its place (it flies back after a drag, and wiggles).
+  A hint shows on screen, about the thing's own shape, without naming the bin: "Try again." and then "It's round all
+  over." (ball), "Round, with flat ends." (tube), "It has long sides." (box), "It has a point." (cone) or "All sides
+  match." (cube). Nothing is lost. A tap on a bin with nothing picked says "Tap a picture first." That replaces a
+  mistake's hint, on screen and in the save.
+- **🔊:** says what to do, then the bins' names in their order on screen: "Put each one in its shape. Ball or box?"
+  up to "… Sphere, cylinder, cuboid, cone or cube?" (two sentences of 6 words at most). After a mistake 🔊 still reads
+  the same; the hint shows on screen only, as in Frog Hops (D32). Nothing is spoken by itself (no auto speech).
+- **Saved (D7):** which things are sorted, the wrong tries (each thing and bin once) and the hint on screen, so a
+  reload puts the things back in their bins and shows the same hint.
+- **Drag:** pointer events only (touch and mouse share one path), with pointer capture. A press becomes a drag after
+  8 px; a copy of the thing follows the finger, just above it, and the bin under it lights up (12 px to spare round
+  each bin). Let go away from the bins and it goes back. Grabbing or tapping a thing while it still flies back lands
+  it at once. Things can't scroll the page (`touch-action: none`); the
+  rest of the screen can. Reduced motion: no wiggle, no fly-back, no pop.
+- **Fits the screen:** wide screens show the things in one row and the bins in one row. Narrow upright phones (under
+  520 px wide) use two even rows of each (8 things in 4 + 4, 5 bins in 3 + 2). Sideways phones (under 520 px tall)
+  use one row each, a little smaller (things 64 px, bins 88 × 92), with a one-line hint. Tablets and desktop (700 px
+  or more both ways) are bigger. Things and bins are never under 64 px, with at least 8 px between them. Tested at 12
+  sizes from 360×640 and 640×360 to tablets and desktop. The smallest screens scroll up and down: upright phones under
+  about 575 px of height (e.g. 360×560), and sideways ones under about 345 px (e.g. 640×300) or narrower than 600 px
+  (e.g. 568×320, where 8 things take two rows).
+- **Assumptions from the idea check (2026-12-24), built as stated:**
+  1. How she sorts: drag the thing onto a bin. Tapping the thing and then the bin also works.
+  2. How bins look: each bin shows a plain drawing of its shape, with no words. 🔊 reads the shape names.
+  3. When real names start: real names from level 21, where Hard starts.

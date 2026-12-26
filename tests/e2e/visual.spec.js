@@ -9,6 +9,7 @@ import { generate } from '../../games/pattern-train/generate.js';
 import { generate as generateMakeTen } from '../../games/make-ten/generate.js';
 import { generate as generateSeesaw } from '../../games/seesaw/generate.js';
 import { generate as generateFrogHops } from '../../games/frog-hops/generate.js';
+import { generate as generateShapeSorter } from '../../games/shape-sorter/generate.js';
 import { createRng } from '../../js/core/rng.js';
 import wordCards from '../../games/word-cards/game.js';
 
@@ -193,6 +194,32 @@ test('frog hops after a mistake', { tag: '@game:frog-hops' }, async ({ page }) =
   await expect(page.locator('.fh-hint')).not.toHaveText('');
   await expect(page.locator('.fh-slot')).toHaveText('?'); // the wrong number has cleared
   await snap(page, 'frog-hops-mistake');
+});
+
+// Shape Sorter: 2 bins, 4 bins, 8 things with look-alikes and real names (D33), one half sorted, one after a mistake.
+const SHAPE_SORTER = { id: 'shape-sorter', version: 1, ready: '.sh' };
+for (const [name, level] of /** @type {[string, number][]} */ ([['two', 1], ['four', 12], ['top', 30]])) {
+  test(`shape sorter ${name}`, { tag: '@game:shape-sorter' }, async ({ page }) => {
+    await openPuzzle(page, level, SHAPE_SORTER);
+    await snap(page, `shape-sorter-${name}`);
+  });
+}
+
+test('shape sorter half sorted', { tag: '@game:shape-sorter' }, async ({ page }) => {
+  await openPuzzle(page, 30, SHAPE_SORTER, { sorted: [0, 3, 5, 6], wrong: [], hint: null });
+  await expect(page.locator('.sh-in-thing')).toHaveCount(4);
+  await snap(page, 'shape-sorter-sorted');
+});
+
+test('shape sorter after a mistake', { tag: '@game:shape-sorter' }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // no wiggle mid-picture
+  await openPuzzle(page, 20, SHAPE_SORTER);
+  const { homes } = generateShapeSorter(20, createRng('visual', 20));
+  await page.locator('.sh-thing[data-i="0"]').click();
+  await page.locator(`.sh-bin[data-b="${homes[0] === 0 ? 1 : 0}"]`).click(); // a wrong one
+  await expect(page.locator('.sh-hint')).not.toHaveText('');
+  await expect(page.locator('.sh-thing[data-i="0"]')).toHaveAttribute('aria-pressed', 'false');
+  await snap(page, 'shape-sorter-mistake');
 });
 
 // Word Cards (D29): the timer choice, a card, its picture side, the end of the deck, and Continue / New game.
